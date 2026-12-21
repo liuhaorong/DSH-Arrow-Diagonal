@@ -1,12 +1,14 @@
 # dsh-arrow-diagonal · Diagonal Curtain Break
 
-A video skin for **DeepSeek Harness (DSH)**. Startup plays an underwater beam sequence with sound. Once the app is ready, a looping video stays behind the DSH interface.
+A video skin for **DeepSeek Harness (DSH)**. Startup plays an underwater beam sequence with sound. Once the app is ready, a looping video stays behind the DSH interface. [中文说明](README.zh.md)
 
 **Diagonal Curtain Break**: an icy-blue arc sweeps from the lower-left toward the upper-right, tears the startup frame along that diagonal, and reveals the DSH interface waiting underneath.
 
-> This is an independently renamed fork. Its package name is **`dsh-arrow-diagonal`**, not the original author's `dsh-video-skin`. Original copyright © 2026 Something11235 is retained under the MIT license; modifications © 2026 liuhaorong. See [LICENSE](LICENSE) and [PUBLISHING.md](PUBLISHING.md). This fork is not an official release by the original author.
+> **Project status:** This is a personal, source-only fork maintained by **liuhaorong**. It is distributed from GitHub only and has **not been published to npm**. `dsh-arrow-diagonal` is the name this plugin uses locally; there is no matching npm registry release. Install it directly from this repository with the GitHub command below.
+>
+> The original MIT-licensed `dsh-video-skin` and copyright © 2026 Something11235 are retained. Modifications are © 2026 liuhaorong. This is not an official release by the original author. See [LICENSE](LICENSE); maintenance notes and optional future publishing steps are in [PUBLISHING.md](PUBLISHING.md).
 
-Current version: `0.1.7-arrow.3`
+Current source version: `0.1.7-arrow.3`
 
 ## Screenshots
 
@@ -18,7 +20,7 @@ Current version: `0.1.7-arrow.3`
 | --- | --- |
 | ![Deep blue underwater bubbles and light rays](docs/boot-underwater.png) | ![Moon-lit illustration in dark mode with the diagonal curtain edge still visible](docs/dark-theme.png) |
 
-| Transparency panel (light theme) |
+| Default Balanced transparency panel (light theme) |
 | --- |
 | ![Light theme with the video background and expanded transparency panel](docs/controls-light.png) |
 
@@ -38,13 +40,7 @@ These are real captures of the bundled media and the running plugin. DSH's first
 
 Requires a DeepSeek Harness version that supports `dsh.bundle.patch` and Web client injection. The plugin itself requires Node.js 22 or newer.
 
-### From npm
-
-```powershell
-dsh plugin --profile desktop add dsh-arrow-diagonal@0.1.7-arrow.3
-```
-
-Or paste `dsh-arrow-diagonal@0.1.7-arrow.3` into **Settings → Plugins → Add plugin** in DSH.
+The plugin is installed directly from this GitHub repository. You do not need an npm account, and no npm-published package is required.
 
 ### From GitHub
 
@@ -143,4 +139,4 @@ Selected defaults:
 
 ## License and provenance
 
-MIT. The original `dsh-video-skin` was created by **Something11235**. This fork starts from its published `0.1.7-arrow.2` release, changes package/repository identity and documentation, fixes transparency defaults, and re-verifies the result. Modifications are © 2026 **liuhaorong**. This is not an official release by the original author, who is not responsible for changes here. See [LICENSE](LICENSE) for the full notices.
+MIT. The original `dsh-video-skin` was created by **Something11235**. This fork starts from its published `0.1.7-arrow.2` release, changes package/repository identity and documentation, fixes transparency defaults, and re-verifies the result. Modifications are © 2026 **liuhaorong**. This fork is distributed from GitHub only and has not been published to npm. It is not an official release by the original author, who is not responsible for changes here. See [LICENSE](LICENSE) for the full notices.

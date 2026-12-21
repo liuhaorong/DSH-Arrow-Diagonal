@@ -1,11 +1,11 @@
 # 维护、验证与发布
 
-本文件记录 `dsh-arrow-diagonal` 这个独立分支如何验证、推送到 GitHub，以及由作者本人的 npm 账号发布。命令以 Windows PowerShell 为例。
+本文件记录 `dsh-arrow-diagonal` 这个独立分支如何验证、推送到 GitHub，以及将来如需由作者本人的 npm 账号发布时的操作步骤。命令以 Windows PowerShell 为例。**当前状态：仅通过 GitHub 公开分发，尚未发布到 npm；下文第 3、4 节是尚未执行的可选发布流程。**
 
 ## 身份与边界
 
 - **GitHub 仓库**：<https://github.com/liuhaorong/DSH-Arrow-Diagonal>，默认分支 `main`，`origin` 指向它。
-- **npm 包名**：`dsh-arrow-diagonal`（公开、非 scoped）。
+- **包名（将来如需发布时预留的 npm 包名）**：`dsh-arrow-diagonal`（公开、非 scoped；尚未在 npm registry 发布）。
 - **当前版本**：`0.1.7-arrow.3`。
 - **作者/维护者**：liuhaorong。
 - 原项目 `dsh-video-skin` 的作者是 Something11235。本分支沿用 MIT 许可；`LICENSE` 同时保留原始版权和修改版权，不应删除。发布到 npm 的包名不是原作者的包名，也不应覆盖或接管原包。

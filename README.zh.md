@@ -1,12 +1,14 @@
 # dsh-arrow-diagonal · 斜射破幕
 
-给 DeepSeek Harness（DSH）用的视频皮肤插件。启动画面是一段深海光束、带声音的入场动画；进入应用后，在 DSH 的界面背后保留一层可循环播放的视频背景。
+给 DeepSeek Harness（DSH）用的视频皮肤插件。启动画面是一段深海光束、带声音的入场动画；进入应用后，在 DSH 的界面背后保留一层可循环播放的视频背景。[English](README.md)
 
 **斜射破幕**：冰蓝色的弧形剑光沿对角线从左下扫向右上，把启动画面撕开，露出下方已经就绪的 DSH。
 
-> 本仓库是独立改名维护的分支，包名为 **`dsh-arrow-diagonal`**，不是原作者的 `dsh-video-skin` 发布。原始版权归 Something11235 所有，MIT 许可和原始版权声明完整保留，详见 [LICENSE](LICENSE) 与 [PUBLISHING.md](PUBLISHING.md)。
+> **当前状态：个人维护、仅通过 GitHub 分发的源码版本，尚未发布到 npm。** `dsh-arrow-diagonal` 是本仓库使用的包名，用于 DSH 本地识别和安装；npm registry 上没有对应的公开包。当前请使用下方 GitHub 安装方式，不需要 npm 账号。
+>
+> 本分支基于原作者 **Something11235** 以 MIT 许可发布的 `dsh-video-skin`，原始版权声明完整保留；修改部分版权归 **liuhaorong**。详见 [LICENSE](LICENSE)。本分支不是原作者官方发布；维护及将来可选的发布步骤见 [PUBLISHING.md](PUBLISHING.md)。
 
-当前版本：`0.1.7-arrow.3`
+当前源码版本：`0.1.7-arrow.3`
 
 ## 效果截图
 
@@ -18,7 +20,7 @@
 | --- | --- |
 | ![深海蓝色气泡与光束](docs/boot-underwater.png) | ![暗色主题下的月下人物与斜向破幕边缘](docs/dark-theme.png) |
 
-| 透明度面板（亮色主题） |
+| 默认“均衡”透明度面板（亮色主题） |
 | --- |
 | ![亮色主题、视频背景和已展开的透明度面板](docs/controls-light.png) |
 
@@ -38,14 +40,7 @@
 
 需要支持 `dsh.bundle.patch` 与 Web 客户端注入的 DeepSeek Harness 版本；插件本身要求 Node.js 22 或更新版本。
 
-### 从 npm 安装
-
-```powershell
-# 如果之前装过同名包，先移除旧版本
-dsh plugin --profile desktop add dsh-arrow-diagonal@0.1.7-arrow.3
-```
-
-或在 DSH 的 **设置 → 插件 / 添加插件** 中输入 `dsh-arrow-diagonal@0.1.7-arrow.3`。
+目前只从本仓库的 GitHub 源码安装，不需要 npm 账号，也不要求 npm 上存在同名包。
 
 ### 从 GitHub 安装
 
@@ -144,4 +139,4 @@ dsh plugin --profile desktop remove dsh-arrow-diagonal
 
 ## 许可与来源
 
-MIT。原始版本 `dsh-video-skin` 由 **Something11235** 创建；本仓库在其可用的 `0.1.7-arrow.2` 基础上改名、重做包元数据与文档、校正透明度默认值并重新验证，修改部分版权归 **liuhaorong**。本分支不声称是原作者官方发布，原作者也不对本分支的改动负责。完整版权声明见 [LICENSE](LICENSE)。
+MIT。原始版本 `dsh-video-skin` 由 **Something11235** 创建；本仓库在其可用的 `0.1.7-arrow.2` 基础上改名、重做包元数据与文档、校正透明度默认值并重新验证，修改部分版权归 **liuhaorong**。当前版本仅通过 GitHub 分发，未发布到 npm。本分支不声称是原作者官方发布，原作者也不对本分支的改动负责。完整版权声明见 [LICENSE](LICENSE)。
