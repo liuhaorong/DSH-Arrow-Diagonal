@@ -1,5 +1,5 @@
 /**
- * 浏览器端到端验证：用真的 Chromium（headless）+ CDP 打开一个真的 DSH 页面，
+ * 浏览器端到端验证：用真的 Chromium（headless，GPU 解码 HEVC）+ CDP 打开一个真的 DSH 页面，
  * 断言"开机动画占住视口 → 点击跳过 → 背景层建起来 → 表面 token 真的变半透明 →
  * 背景视频真的解码出来了"。
  *
@@ -63,9 +63,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
  * WCAG 对比度。**只有真浏览器能给出这张表**：它同时依赖真实像素、真实合成后的计算样式、
  * 真实文字色 —— 三者缺一，结论就只能靠猜。
  */
-const MEASURE_INSTALL = `window.__dsvsContrast = () => {
-  const video = document.querySelector('#dsvs-backdrop-video')
-  const veilEl = document.querySelector('#dsvs-backdrop-veil')
+const MEASURE_INSTALL = `window.__dsadContrast = () => {
+  const video = document.querySelector('#dsad-backdrop-video')
+  const veilEl = document.querySelector('#dsad-backdrop-veil')
   if (video === null || veilEl === null || video.readyState < 2) return { skipped: true }
   const canvas = document.createElement('canvas')
   canvas.width = 96
@@ -278,17 +278,17 @@ if (browser === undefined || browser === '') {
   process.exit(2)
 }
 
-const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-chrome-'))
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-chrome-'))
 const shotDir = args.shotDir !== '' ? args.shotDir : profileDir
 fs.mkdirSync(shotDir, { recursive: true })
 
 // 开跑前先清掉上一次留下的覆盖文件。
 //
-// 为什么必须做：滑块的值会落到 `$DSH_HOME/dsh-video-skin.json`，而 B 阶段断言的是
-// **默认配置**（surface 0.2 / veil 0.14 / panel 1）。上一次跑如果在中途异常退出（比如
+// 为什么必须做：滑块的值会落到 `$DSH_HOME/dsh-arrow-diagonal.json`，而 B 阶段断言的是
+// **默认配置**（surface 0.65 / veil 0.14 / panel 1）。上一次跑如果在中途异常退出（比如
 // 断言抛了）就不会走到「恢复默认」，那份文件留在盘上，下一次跑 B 阶段就会读到 0/0.6/0.6
 // 然后一片假红。清理放在最前面，这个验证才是可重复的。
-const overrideFile = args.dshHome === '' ? '' : path.join(args.dshHome, 'dsh-video-skin.json')
+const overrideFile = args.dshHome === '' ? '' : path.join(args.dshHome, 'dsh-arrow-diagonal.json')
 if (overrideFile !== '') {
   try {
     fs.rmSync(overrideFile, { force: true })
@@ -301,7 +301,9 @@ const child = spawn(
   browser,
   [
     '--headless=new',
-    '--disable-gpu',
+    // 随包素材是 HEVC（hvc1）。不要加 --disable-gpu：没有 GPU 路径的 headless
+    // Chromium 会报 MEDIA_ERR_SRC_NOT_SUPPORTED（error=4），检测不到真正的解码效果。
+    // 这个脚本要回答的是"桌面浏览器能不能解出画面"，所以保留默认的 GPU 加速。
     '--no-sandbox',
     '--no-first-run',
     '--no-default-browser-check',
@@ -350,10 +352,10 @@ try {
 
   // ── 阶段 A：开机动画必须已经占住视口 ──
   const stageA = await cdp.evaluate(`(() => {
-    const root = document.querySelector('.dsvs-boot')
-    const video = document.querySelector('.dsvs-boot-video')
-    const skip = document.querySelector('.dsvs-boot-skip')
-    const sound = document.querySelector('.dsvs-boot-sound')
+    const root = document.querySelector('.dsad-boot')
+    const video = document.querySelector('.dsad-boot-video')
+    const skip = document.querySelector('.dsad-boot-skip')
+    const sound = document.querySelector('.dsad-boot-sound')
     const rect = root ? root.getBoundingClientRect() : null
     return {
       hasRoot: root !== null,
@@ -375,7 +377,7 @@ try {
       skipVisible: skip ? getComputedStyle(skip).opacity !== '0' : false,
       soundVisible: sound ? sound.getAttribute('data-visible') : null,
       soundDisplay: sound ? getComputedStyle(sound).display : null,
-      backdropYet: document.querySelector('#dsvs-backdrop') !== null,
+      backdropYet: document.querySelector('#dsad-backdrop') !== null,
     }
   })()`)
   assert(stageA.hasRoot, 'A1 开机动画覆盖层存在', stageA)
@@ -415,7 +417,7 @@ try {
     // 用**真的鼠标事件**点声音开关的中心（位置从 DOM 里量，不写死坐标 ——
     // 视口高度不是 900，写死坐标会点到视口外面去，那种"没跳过"是假通过）。
     const soundRect = await cdp.evaluate(`(() => {
-      const button = document.querySelector('.dsvs-boot-sound')
+      const button = document.querySelector('.dsad-boot-sound')
       const rect = button.getBoundingClientRect()
       return { x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2), w: rect.width, h: rect.height }
     })()`)
@@ -441,8 +443,8 @@ try {
     })
     await sleep(400)
     const afterSound = await cdp.evaluate(`(() => {
-      const root = document.querySelector('.dsvs-boot')
-      const video = document.querySelector('.dsvs-boot-video')
+      const root = document.querySelector('.dsad-boot')
+      const video = document.querySelector('.dsad-boot-video')
       return {
         state: root ? root.getAttribute('data-state') : 'gone',
         muted: video ? video.muted : null,
@@ -467,33 +469,33 @@ try {
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 800, y: 450, button: 'left', clickCount: 1 })
 
   const stageClick = await cdp.evaluate(`(() => {
-    const root = document.querySelector('.dsvs-boot')
-    return { state: root ? root.getAttribute('data-state') : 'gone', fade: root ? root.style.getPropertyValue('--dsvs-boot-fade') : null }
+    const root = document.querySelector('.dsad-boot')
+    return { state: root ? root.getAttribute('data-state') : 'gone', fade: root ? root.style.getPropertyValue('--dsad-boot-fade') : null }
   })()`)
   assert(stageClick.state === 'leaving', 'B1 点击画面立刻开始跳过', stageClick)
   assert(stageClick.fade === '320ms', 'B2 跳过用的是 skipFadeMs（320ms），不是 fadeMs', stageClick)
 
   await sleep(900)
   const stageB = await cdp.evaluate(`(() => {
-    const layer = document.querySelector('#dsvs-backdrop')
-    const video = document.querySelector('#dsvs-backdrop-video')
+    const layer = document.querySelector('#dsad-backdrop')
+    const video = document.querySelector('#dsad-backdrop-video')
     const html = document.documentElement
     const body = document.body
     const style = getComputedStyle(body)
     return {
-      overlayGone: document.querySelector('.dsvs-boot') === null,
+      overlayGone: document.querySelector('.dsad-boot') === null,
       layerExists: layer !== null,
       layerIsFirstChild: layer !== null && body.firstChild === layer,
       layerPosition: layer ? getComputedStyle(layer).position : null,
       layerZIndex: layer ? getComputedStyle(layer).zIndex : null,
-      datasetOn: html.getAttribute('data-dsvs'),
+      datasetOn: html.getAttribute('data-dsad'),
       bodyBackground: style.backgroundColor,
       tokenBase: style.getPropertyValue('--dsw-alias-bg-base').trim(),
       tokenLayer1: style.getPropertyValue('--dsw-alias-bg-layer-1').trim(),
       tokenSidebar: style.getPropertyValue('--dsw-specific-sidebar-fill').trim(),
       tokenOverlay: style.getPropertyValue('--dsw-alias-bg-overlay').trim(),
-      surfaceVar: html.style.getPropertyValue('--dsvs-surface'),
-      veilVar: html.style.getPropertyValue('--dsvs-veil'),
+      surfaceVar: html.style.getPropertyValue('--dsad-surface'),
+      veilVar: html.style.getPropertyValue('--dsad-veil'),
       videoSrc: video ? video.getAttribute('src') : null,
       videoLoop: video ? video.loop : null,
       videoMuted: video ? video.muted : null,
@@ -502,7 +504,7 @@ try {
   assert(stageB.overlayGone, 'B3 淡出后覆盖层整个从 DOM 移除', stageB)
   assert(stageB.layerExists && stageB.layerIsFirstChild, 'B4 背景层是 body 的第一个孩子', stageB)
   assert(stageB.layerPosition === 'fixed' && stageB.layerZIndex === '-1', 'B5 背景层 fixed / z-index:-1（不挡交互）', stageB)
-  assert(stageB.datasetOn === 'on', 'B6 html[data-dsvs=on] 已打开半透明表面', stageB)
+  assert(stageB.datasetOn === 'on', 'B6 html[data-dsad=on] 已打开半透明表面', stageB)
   assert(stageB.bodyBackground === 'rgba(0, 0, 0, 0)' || stageB.bodyBackground === 'transparent', 'B7 body 底色已让开', stageB)
   assert(/rgba\(/u.test(stageB.tokenBase), 'B8 --dsw-alias-bg-base 变成半透明', stageB)
   // **layer-1/2/3 必须保持内核原生的不透明色** —— 对话框/弹层/设置页用的就是这几层，
@@ -519,7 +521,7 @@ try {
     'B11 弹层 token 保持原样（信息记录）',
     stageB,
   )
-  assert(stageB.surfaceVar === '0.2' && stageB.veilVar === '0.14', 'B12 蒙版/表面不透明度按配置写入', stageB)
+  assert(stageB.surfaceVar === '0.65' && stageB.veilVar === '0.14', 'B12 蒙版/表面不透明度按配置写入', stageB)
   assert(stageB.videoLoop === true && stageB.videoMuted === true, 'B13 背景视频循环且无声', stageB)
   // 素材是**延后**加载的（delayMs 默认 1200），此刻 src 还没设上才是对的。
   assert(stageB.videoSrc === null || String(stageB.videoSrc).includes('background.mp4'), 'B14 背景素材此刻尚未抢带宽', stageB)
@@ -558,14 +560,14 @@ try {
     const parts = match[1].split(/[,/]/u).map((part) => part.trim())
     return parts.length >= 4 ? Number(parts[3]) : 1
   }
-  // 期望值跟 `lib/config.js` 的默认值绑在一起：surface 0.2 / veil 0.14（暗），
+  // 期望值跟 `lib/config.js` 的默认值绑在一起：surface 0.65 / veil 0.14（暗），
   // surfaceLight 0.6 / veilLight 0.1（亮）；画布派生侧栏 = base + 0.06。
   // **layer-1/2/3 不派生**，所以它们应当等于内核原生值（不透明）。
   assert(alpha(resolved.light.base) === 0.6, 'B15 亮主题：--dsw-alias-bg-base 解析成 0.6', resolved)
   assert(alpha(resolved.light.layer1) === 1, 'B16 亮主题：layer-1 保持不透明（原生值）', resolved)
   assert(alpha(resolved.light.sidebar) === 0.66, 'B17 亮主题：侧栏解析成 0.66', resolved)
   assert(alpha(resolved.light.overlay) === 1, 'B18 亮主题：弹层 token 保持不透明（可读性优先）', resolved)
-  assert(alpha(resolved.dark.base) === 0.2, 'B19 暗主题：--dsw-alias-bg-base 解析成 0.2（视频看得清）', resolved)
+  assert(alpha(resolved.dark.base) === 0.65, 'B19 暗主题：--dsw-alias-bg-base 解析成 0.65（新版默认值）', resolved)
   assert(alpha(resolved.dark.layer1) === 1, 'B20 暗主题：layer-1 保持不透明（原生值）', resolved)
   assert(alpha(resolved.dark.overlay) === 1, 'B21 暗主题：弹层 token 保持不透明', resolved)
 
@@ -590,7 +592,7 @@ try {
 
   // ── 等背景视频真的解码出画面 ──
   const decoded = await cdp.evaluate(`new Promise((resolve) => {
-    const video = document.querySelector('#dsvs-backdrop-video')
+    const video = document.querySelector('#dsad-backdrop-video')
     if (video === null) { resolve({ found: false }); return }
     const report = () => resolve({
       found: true,
@@ -608,7 +610,11 @@ try {
   })`)
   assert(decoded.found === true && decoded.readyState >= 2, 'C1 背景视频真的解码到可播放', decoded)
   assert(decoded.videoWidth > 0 && decoded.videoHeight > 0, 'C2 背景视频有真实画面尺寸', decoded)
-  assert(decoded.duration !== null && decoded.duration > 100, 'C3 是那条约 125 秒的长片', decoded)
+  assert(
+    decoded.duration !== null && decoded.duration >= 3.8 && decoded.duration <= 4.3,
+    'C3 是随包的约 4.07 秒循环背景',
+    decoded,
+  )
   assert(decoded.error === null, 'C4 没有解码错误', decoded)
 
   // ── 可读性：拿**真实视频像素**算正文在最坏情况下的对比度 ──
@@ -619,17 +625,19 @@ try {
     // 调参用：把候选组合真的应用到页面上，逐个测出对比度表。
     // 有了这张表，"surface 该给多少"就不用猜了。
     const candidates = [
-      { surface: 0.2, surfaceLight: 0.4, veil: 0.14, veilLight: 0.1 },
-      { surface: 0.2, surfaceLight: 0.5, veil: 0.14, veilLight: 0.1 },
       { surface: 0.2, surfaceLight: 0.6, veil: 0.14, veilLight: 0.1 },
-      { surface: 0.05, surfaceLight: 0.6, veil: 0.06, veilLight: 0.06 },
-      { surface: 0, surfaceLight: 0.55, veil: 0, veilLight: 0 },
+      { surface: 0.35, surfaceLight: 0.6, veil: 0.14, veilLight: 0.1 },
+      { surface: 0.5, surfaceLight: 0.6, veil: 0.14, veilLight: 0.1 },
+      { surface: 0.6, surfaceLight: 0.6, veil: 0.14, veilLight: 0.1 },
+      { surface: 0.65, surfaceLight: 0.6, veil: 0.14, veilLight: 0.1 },
+      { surface: 0.7, surfaceLight: 0.6, veil: 0.14, veilLight: 0.1 },
+      { surface: 0, surfaceLight: 0.4, veil: 0, veilLight: 0 },
     ]
     console.log('\n  surface  sLight   veil  vLight | dark min / p5 / med | light min / p5 / med')
     for (const candidate of candidates) {
-      await cdp.evaluate(`window.__DSH_VIDEO_SKIN__.applyLive({background:${JSON.stringify(candidate)}})`)
+      await cdp.evaluate(`window.__DSH_ARROW_DIAGONAL__.applyLive({background:${JSON.stringify(candidate)}})`)
       await sleep(150)
-      const measured = await cdp.evaluate('window.__dsvsContrast()')
+      const measured = await cdp.evaluate('window.__dsadContrast()')
       const cell = (value) => `${value.min}/${value.p5}/${value.median}`
       console.log(
         `  ${String(candidate.surface).padEnd(7)} ${String(candidate.surfaceLight).padEnd(7)} ` +
@@ -639,7 +647,7 @@ try {
     }
   }
 
-  const readability = await cdp.evaluate('window.__dsvsContrast()')
+  const readability = await cdp.evaluate('window.__dsadContrast()')
   if (readability.skipped === true) {
     assert(false, 'C5 可读性测量', readability)
   } else if (args.sweep) {
@@ -680,8 +688,8 @@ try {
 
   // ── 阶段 E：透明度调节控件（圆钮 → 面板 → 滑块 → 写盘 → 刷新后还在） ──
   const pill = await cdp.evaluate(`(() => {
-    const node = document.querySelector('#dsvs-knobs-pill')
-    const panel = document.querySelector('#dsvs-knobs')
+    const node = document.querySelector('#dsad-knobs-pill')
+    const panel = document.querySelector('#dsad-knobs')
     if (node === null || panel === null) return { missing: true }
     const rect = node.getBoundingClientRect()
     return {
@@ -705,11 +713,11 @@ try {
   // `position: fixed` 的遮罩，理应盖住一切 —— 我们的圆钮**不该**去抢模态的点击。
   // 所以顺序是：有模态就先确认"抢不到"，把它关掉，再确认"能点到"。
   const topAtPill = `(() => {
-    const node = document.querySelector('#dsvs-knobs-pill')
+    const node = document.querySelector('#dsad-knobs-pill')
     const rect = node.getBoundingClientRect()
     const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
     return {
-      isPill: top === node || (top !== null && typeof top.closest === 'function' && top.closest('#dsvs-knobs-pill') !== null),
+      isPill: top === node || (top !== null && typeof top.closest === 'function' && top.closest('#dsad-knobs-pill') !== null),
       top: top === null ? 'null' : (top.id || String(top.className) || top.tagName),
     }
   })()`
@@ -748,9 +756,9 @@ try {
   await click(cdp, pill.x, pill.y)
   await sleep(250)
   const opened = await cdp.evaluate(`(() => {
-    const panel = document.querySelector('#dsvs-knobs')
-    const badge = panel.querySelector('.dsvs-knobs-badge')
-    const notes = Array.from(panel.querySelectorAll('.dsvs-knobs-note')).map((node) => node.textContent)
+    const panel = document.querySelector('#dsad-knobs')
+    const badge = panel.querySelector('.dsad-knobs-badge')
+    const notes = Array.from(panel.querySelectorAll('.dsad-knobs-note')).map((node) => node.textContent)
     return { open: panel.getAttribute('data-open'), badge: badge.textContent, notes }
   })()`)
   assert(opened.open === '1', 'E8 点圆钮真的展开了面板', opened)
@@ -763,7 +771,7 @@ try {
   await shot(cdp, path.join(shotDir, `e2e-4-knobs${args.suffix}.png`))
 
   if (args.dshHome !== '') {
-    const configFile = path.join(args.dshHome, 'dsh-video-skin.json')
+    const configFile = path.join(args.dshHome, 'dsh-arrow-diagonal.json')
     try {
       fs.rmSync(configFile, { force: true })
     } catch {
@@ -773,7 +781,7 @@ try {
     // 把两个滑块拖到 0 / 60，走一次 input + change（松手才写盘）。
     // 两个主题都要看：这是"只写 surface 会让亮主题纹丝不动"那个 bug 的守卫。
     const applied = await cdp.evaluate(`(() => {
-      const panel = document.querySelector('#dsvs-knobs')
+      const panel = document.querySelector('#dsad-knobs')
       const ranges = panel.querySelectorAll('input[type=range]')
       ranges[0].value = '0'
       ranges[0].dispatchEvent(new Event('input', { bubbles: true }))
@@ -789,14 +797,14 @@ try {
         probe.style.backgroundColor = 'var(' + token + ')'
         return getComputedStyle(probe).backgroundColor
       }
-      const veilEl = document.querySelector('#dsvs-backdrop-veil')
+      const veilEl = document.querySelector('#dsad-backdrop-veil')
       const sample = () => ({
         base: read('--dsw-alias-bg-base'),
         veil: getComputedStyle(veilEl).backgroundColor,
-        surfaceVar: document.documentElement.style.getPropertyValue('--dsvs-surface'),
-        surfaceLightVar: document.documentElement.style.getPropertyValue('--dsvs-l-surface'),
-        veilVar: document.documentElement.style.getPropertyValue('--dsvs-veil'),
-        veilLightVar: document.documentElement.style.getPropertyValue('--dsvs-l-veil'),
+        surfaceVar: document.documentElement.style.getPropertyValue('--dsad-surface'),
+        surfaceLightVar: document.documentElement.style.getPropertyValue('--dsad-l-surface'),
+        veilVar: document.documentElement.style.getPropertyValue('--dsad-veil'),
+        veilLightVar: document.documentElement.style.getPropertyValue('--dsad-l-veil'),
       })
       document.body.setAttribute('data-ds-dark-theme', '')
       const dark = sample()
@@ -824,7 +832,7 @@ try {
 
     // ── 面板不透明度：默认原生不透明（B22 已经量过），拖到 60% 才覆盖 ──
     const panelKnob = await cdp.evaluate(`(() => {
-      const panel = document.querySelector('#dsvs-knobs')
+      const panel = document.querySelector('#dsad-knobs')
       const ranges = panel.querySelectorAll('input[type=range]')
       const probe = document.createElement('div')
       probe.style.cssText = 'position:absolute;left:-9999px'
@@ -834,15 +842,15 @@ try {
         probe.style.backgroundColor = 'var(' + token + ')'
         return getComputedStyle(probe).backgroundColor
       }
-      const before = { attr: document.documentElement.hasAttribute('data-dsvs-panel'), layer2: read('--dsw-alias-bg-layer-2') }
+      const before = { attr: document.documentElement.hasAttribute('data-dsad-panel'), layer2: read('--dsw-alias-bg-layer-2') }
       ranges[2].value = '60'
       ranges[2].dispatchEvent(new Event('input', { bubbles: true }))
       ranges[2].dispatchEvent(new Event('change', { bubbles: true }))
       const after = {
-        attr: document.documentElement.hasAttribute('data-dsvs-panel'),
+        attr: document.documentElement.hasAttribute('data-dsad-panel'),
         layer2: read('--dsw-alias-bg-layer-2'),
-        var2: document.documentElement.style.getPropertyValue('--dsvs-panel-2'),
-        readout: ranges[2].parentNode.querySelector('.dsvs-knobs-value').textContent,
+        var2: document.documentElement.style.getPropertyValue('--dsad-panel-2'),
+        readout: ranges[2].parentNode.querySelector('.dsad-knobs-value').textContent,
       }
       document.body.setAttribute('data-ds-dark-theme', '')
       const darkLayer2 = read('--dsw-alias-bg-layer-2')
@@ -850,7 +858,7 @@ try {
       ranges[2].value = '100'
       ranges[2].dispatchEvent(new Event('change', { bubbles: true }))
       const restored = {
-        attr: document.documentElement.hasAttribute('data-dsvs-panel'),
+        attr: document.documentElement.hasAttribute('data-dsad-panel'),
         layer2: read('--dsw-alias-bg-layer-2'),
       }
       probe.remove()
@@ -889,7 +897,7 @@ try {
         /* 正在写 */
       }
     }
-    assert(onDisk !== null, 'E15 滑块的值真的落到 $DSH_HOME/dsh-video-skin.json', onDisk ?? { file: configFile })
+    assert(onDisk !== null, 'E15 滑块的值真的落到 $DSH_HOME/dsh-arrow-diagonal.json', onDisk ?? { file: configFile })
     assert(
       onDisk !== null && onDisk.background.surfaceLight === 0.4 && onDisk.background.veilLight === 0.42,
       'E16 四个旋钮一起写进文件（文件本身就是说明）',
@@ -920,13 +928,13 @@ try {
       document.body.removeAttribute('data-ds-dark-theme')
       const light = sample()
       probe.remove()
-      const layer = document.querySelector('#dsvs-backdrop')
+      const layer = document.querySelector('#dsad-backdrop')
       return {
         dark,
         light,
         hasLayer: layer !== null,
-        surfaceVar: document.documentElement.style.getPropertyValue('--dsvs-surface'),
-        surfaceLightVar: document.documentElement.style.getPropertyValue('--dsvs-l-surface'),
+        surfaceVar: document.documentElement.style.getPropertyValue('--dsad-surface'),
+        surfaceLightVar: document.documentElement.style.getPropertyValue('--dsad-l-surface'),
       }
     })()`)
     assert(afterReload.hasLayer, 'E18 刷新后背景层照常建起来', afterReload)
@@ -939,12 +947,12 @@ try {
     )
 
     // 恢复默认：文件里的那几项要消失，值回到部署期默认。
-    await cdp.evaluate(`document.querySelector('#dsvs-knobs-pill').click()`)
+    await cdp.evaluate(`document.querySelector('#dsad-knobs-pill').click()`)
     await sleep(200)
-    await cdp.evaluate(`document.querySelector('.dsvs-knobs-reset').click()`)
+    await cdp.evaluate(`document.querySelector('.dsad-knobs-reset').click()`)
     await sleep(600)
-    const cleared = await cdp.evaluate(`document.documentElement.style.getPropertyValue('--dsvs-surface')`)
-    assert(cleared === '0.2', 'E22 恢复默认把值退回部署期默认（0.2）', { cleared })
+    const cleared = await cdp.evaluate(`document.documentElement.style.getPropertyValue('--dsad-surface')`)
+    assert(cleared === '0.65', 'E22 恢复默认把值退回部署期默认（0.65）', { cleared })
     let stillThere = true
     for (let attempt = 0; attempt < 20; attempt += 1) {
       await sleep(150)
@@ -957,12 +965,12 @@ try {
     assert(stillThere === false, 'E23 恢复默认真的把文件里那几项摘掉了', { configFile })
   }
 
-  // ── 阶段 F：什么都不点，盯着开机动画看它是否**完整放完** ──
+  // ── 阶段 F：什么都不点，看随包素材的「斜射破幕」完整走完 ──
   //
-  // 这一节是"开场动画有时候还没放完就切掉了"那个报障的回归守卫。早先的退场有两条路
-  // 会提前截断：①片尾交叉溶解的淡出时长是"当时的真实剩余时间"，界面就绪得晚时只剩
-  // 100~200ms（看起来就是硬切）；②素材一次报错就直接交接。现在必须是：
-  // 片子放到 dur 附近才开始淡，而且淡出时长是固定的 fadeMs。
+  // 随包 assets/boot.mp4 是 1920×1080 / 12.53s 的新素材。运行时识别到它后，
+  // 以媒体时间（不是页面经过的时间）为准：9.55s 起画斜射轨迹，9.87s 起向两侧展开，
+  // 约 10.49s 用 arrow-rift 分支、90ms 收尾。此前旧素材的断言是"ended 后淡 1000ms"，
+  // 套在新素材上会把设计好的撕开时机误报成提前退场。
   {
     const reloaded = cdp.waitEvent('Page.loadEventFired')
     await cdp.send('Page.reload', { ignoreCache: true })
@@ -974,14 +982,16 @@ try {
     let firstAt = null
     while (Date.now() < deadline) {
       const sample = await cdp.evaluate(`(() => {
-        const root = document.querySelector('.dsvs-boot')
-        const video = document.querySelector('.dsvs-boot-video')
-        const api = window.__DSH_VIDEO_SKIN__
+        const root = document.querySelector('.dsad-boot')
+        const video = document.querySelector('.dsad-boot-video')
+        const api = window.__DSH_ARROW_DIAGONAL__
         return {
           at: Math.round(performance.now()),
           exists: root !== null,
           state: root === null ? 'gone' : root.getAttribute('data-state'),
-          fade: root === null ? null : root.style.getPropertyValue('--dsvs-boot-fade'),
+          fade: root === null ? null : root.style.getPropertyValue('--dsad-boot-fade'),
+          rift: root === null ? null : root.hasAttribute('data-rift'),
+          reason: api && api.state ? api.state.reason : null,
           time: video !== null && isFinite(video.currentTime) ? Math.round(video.currentTime * 1000) / 1000 : null,
           duration: video !== null && isFinite(video.duration) ? Math.round(video.duration * 1000) / 1000 : null,
           ended: video === null ? null : video.ended,
@@ -998,27 +1008,27 @@ try {
     }
 
     const duration = samples.find((item) => item.duration !== null)?.duration ?? null
-    // 300ms 的采样间隔踩不准"最后一帧"那种窄窗口，所以这里用 1 秒容差：
-    // 只要片尾前 1 秒内覆盖层还是 idle，就证明它没有提前开始淡（真正的守卫是 F5）。
-    const heldToEnd = samples.find(
-      (item) => item.state === 'idle' && item.time !== null && duration !== null && item.time >= duration - 1,
-    )
-    assert(duration !== null && duration > 7, 'F1 读到了片段时长（后面几条都靠它）', { duration, samples: samples.length })
+    const riftWhileIdle = samples.find((item) => item.state === 'idle' && item.rift === true)
     assert(
-      heldToEnd !== undefined,
-      'F2 片尾前 1 秒内覆盖层仍是 idle（没有提前开始淡）',
-      { duration, samples },
+      duration !== null && duration >= 12 && duration <= 13,
+      'F1 读到了随包片段的约 12.5s 时长',
+      { duration, samples: samples.length },
     )
-    assert(leavingSample !== null, 'F3 片子放完后确实开始交接', { samples })
+    assert(
+      riftWhileIdle !== undefined,
+      'F2 斜射破幕画布真的出现（退场前 idle 时已有 data-rift=1）',
+      { riftWhileIdle, samples },
+    )
+    assert(leavingSample !== null, 'F3 斜射破幕走完后确实开始交接', { samples })
     if (leavingSample !== null) {
       assert(
-        leavingSample.fade === '1000ms',
-        'F4 淡出时长是固定的 fadeMs（1000ms），不是"当时还剩多少"',
+        leavingSample.reason === 'arrow-rift' && leavingSample.fade === '90ms',
+        'F4 退场走 arrow-rift 分支（90ms 收尾，不是旧素材的 ended + 1000ms）',
         leavingSample,
       )
       assert(
-        leavingSample.time !== null && duration !== null && leavingSample.time >= duration - 0.3,
-        'F5 淡出是从片尾开始的（不是放到一半）',
+        leavingSample.time !== null && leavingSample.time >= 10.3 && leavingSample.time <= 10.9,
+        'F5 斜射破幕在约 10.49s 完成并交接（9.55s 起笔，9.87s 展开）',
         leavingSample,
       )
       assert(
@@ -1032,8 +1042,8 @@ try {
     if (gone !== undefined && leavingSample !== null) {
       const fadeSpan = gone.at - leavingSample.at
       assert(
-        fadeSpan >= 600 && fadeSpan <= 2600,
-        `F8 淡出真的花了约 ${fadeSpan}ms（在 1000ms 量级，不是瞬切也不是卡住）`,
+        fadeSpan >= 150 && fadeSpan <= 800,
+        `F8 斜射破幕收尾真的花了约 ${fadeSpan}ms（90ms 淡出 + 140ms 移除余量）`,
         { fadeSpan, leavingSample, gone },
       )
     }
@@ -1042,15 +1052,17 @@ try {
     let afterBoot = { hasLayer: false, layerHasVideo: false }
     for (let attempt = 0; attempt < 20; attempt += 1) {
       afterBoot = await cdp.evaluate(`(() => {
-        const layer = document.querySelector('#dsvs-backdrop')
-        const video = document.querySelector('#dsvs-backdrop-video')
+        const layer = document.querySelector('#dsad-backdrop')
+        const video = document.querySelector('#dsad-backdrop-video')
         return { hasLayer: layer !== null, layerHasVideo: video !== null }
       })()`)
       if (afterBoot.hasLayer && afterBoot.layerHasVideo) break
       await sleep(200)
     }
     assert(afterBoot.hasLayer && afterBoot.layerHasVideo, 'F9 交接之后背景层照常建起来', afterBoot)
-    console.log(`     完整播放：duration=${duration}s，退场 fade=${leavingSample?.fade}，t=${leavingSample?.time}s`)
+    console.log(
+      `     斜射破幕：duration=${duration}s，退场 reason=${leavingSample?.reason} fade=${leavingSample?.fade}，t=${leavingSample?.time}s`,
+    )
   }
 } catch (error) {
   assert(false, 'E2E 运行期异常', error instanceof Error ? error.message : String(error))

@@ -1,238 +1,146 @@
-# dsh-video-skin
+# dsh-arrow-diagonal · Diagonal Curtain Break
 
-[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+A video skin for **DeepSeek Harness (DSH)**. Startup plays an underwater beam sequence with sound. Once the app is ready, a looping video stays behind the DSH interface.
 
-**DSH 视频皮肤**：一段短片循环铺成整个界面的**聊天背景**（无声、透明度界面里就能调），
-另一段做**有声的开机动画**（片尾交叉溶解进界面、**点击画面随时跳过**）。**零依赖**。
+**Diagonal Curtain Break**: an icy-blue arc sweeps from the lower-left toward the upper-right, tears the startup frame along that diagonal, and reveals the DSH interface waiting underneath.
 
-## 安装（Install）
+> This is an independently renamed fork. Its package name is **`dsh-arrow-diagonal`**, not the original author's `dsh-video-skin`. Original copyright © 2026 Something11235 is retained under the MIT license; modifications © 2026 liuhaorong. See [LICENSE](LICENSE) and [PUBLISHING.md](PUBLISHING.md). This fork is not an official release by the original author.
 
-**设置 → 插件 → 添加插件**，把下面这一行贴进输入框，点「安装」，然后**完全退出并重新打开 DSH**：
+Current version: `0.1.7-arrow.3`
 
-```
-dsh-video-skin@0.1.6
-```
+## Screenshots
 
-- Prebuilt on npm (current latest `0.1.6`); `dsh-video-skin` without a version follows latest.
-- From source: `github:Something11235/dsh-video-skin#main`
-
-> 桌面版（Electron）的索引注入表是**宿主启动时收集一次**的快照，所以装完必须**完全重启 DSH**
-> 才会生效（刷新页面不够）。卸载：`dsh plugin --profile <你的 profile> remove dsh-video-skin`，
-> 或者用仓库里的 `scripts/uninstall.ps1`。
-
-装好之后：右下角会出现一个半透明小圆钮，点开就是**透明度滑块**（调完刷新还在，不用重启）；
-启动时会先播放开机动画，**点一下画面**就跳过。
-
-English: install `github:Something11235/dsh-video-skin#main` from **Settings → Plugins → Add plugin**,
-then **fully quit and relaunch DSH**. A small pill appears in the bottom-right corner for the
-transparency sliders; click anywhere during the boot animation to skip it.
-
----
-
-A **video skin** for DSH: one clip becomes a looping, silent **video backdrop** behind the whole Web UI,
-and a second clip becomes a **boot animation** — **played with sound**, **played through to its end**,
-then fading into the app, and **skippable with a click**.
-
-- Boot animation: full-window clip **with audio**, a progress bar driven by the kernel's real activation
-  progress, and a permanent “click to skip” pill. The clip **finishes first** (`ended`), then the overlay
-  fades out over a **fixed** `fadeMs`; the volume fades with it instead of being cut off.
-  > Earlier builds cross-dissolved over the clip's tail and used the *actual remaining time* as the fade
-  > duration — when the app became ready late that left only 100–200 ms, which read as a **hard cut**.
-  > Default is now `exitMode: 'end'`; `exitMode: 'tail'` restores the crossfade (still with a fixed fade).
-- Backdrop: silent, looping, `object-fit: cover`, with the **canvas and sidebar** surface tokens made
-  translucent — **the picture is clearly visible** and the text stays readable.
-  **Raised surfaces stay opaque**: the kernel paints dialogs, popovers, menus, cards and the settings
-  view with `--dsw-alias-bg-layer-1/2/3` (`_dialog_* { background: var(--dsw-alias-bg-layer-2) }`), so
-  those tokens are deliberately **left untouched** — otherwise the scrolling text behind a dialog shows
-  through it and neither layer is readable.
-- **Light-theme hint (default `theme.mode: 'ask'`).** The asset is dark (`YAVG ≈ 0.25`), so a readable
-  light theme needs a 0.6 white surface and the video washes out — most people never find the theme
-  toggle. After the page loads the plugin asks once whether to switch to dark; nothing changes unless
-  you click. `auto` switches by itself, `off` disables it. The write goes through the kernel's settings
-  service (`ctx.settings.update('ui-theme', …)`, never by editing the profile YAML) — **never during
-  activation**, which is what broke desktop startup in 0.1.3 (see §"Startup safety").
-- **A settings page too** (Settings → 视频皮肤): status summary, background-ownership toggle, the three
-  opacity sliders, and per-asset on/off. It is a small **client half** (`client.js`, `__ModuleLoader__`
-  lazy CJS, no build step) registered into the client `settings.section` slot; all data goes through the
-  host routes the plugin already owns. `scripts/verify-settings.mjs` covers it and reports `SKIP` on a
-  not-logged-in profile (where DSH exposes no Settings entry at all).
-- **Plays nice with wallpaper plugins.** If another plugin marks `body[data-we-wallpaper]` (the public
-  convention from dsh-wallpaper-engine, issue #4), the skin **yields by default**: no backdrop layer,
-  no `data-dsvs` token overrides, so the wallpaper shows through; the boot animation is untouched and
-  the background comes back automatically when the wallpaper is cleared. Flip to 「始终接管」
-  (`background.mode: "own"`) to take over regardless. We also expose a read-only
-  `html[data-dsvs-background="on"]` marker so other plugins can yield in turn.
-- **Your media, your rules.** The panel has one row per asset: turn the boot animation off and keep
-  the background (or the other way round), or hit 更换… to upload your own mp4/webm/ogv (≤ 96 MiB).
-  Uploads land in `$DSH_HOME/dsh-video-skin-media/` with a content-hash filename, so a replaced file
-  can never be served from cache; 默认 restores the bundled asset. Background changes apply live,
-  boot changes after a DSH restart (the boot overlay comes from a startup snapshot). Config accepts
-  either a package-relative or an absolute `file`. Verified by `scripts/verify-media.mjs` (15 assertions).
-- **Startup safety.** 0.1.3 called `settings.update()` while the plugin was still activating; that write
-  rewrites the profile patch document, and the desktop welcome window aborts startup if its first RPC
-  (`settings.describe`) is not 2xx, without retrying (`app.asar/lib/main.js:8903/13018`). 0.1.4 touches
-  no settings during activation at all, and `tests/host.test.mjs` asserts it (`apply()` must not call
-  `ctx.get`, and may only `inject(['webServer'])`). See `scripts/verify-theme.mjs` (17 assertions).
-- A **transparency panel in the UI** (bottom-right pill): three sliders — canvas, video scrim, and
-  **raised surfaces** (dialogs/settings) — plus three presets and a live body-text contrast readout.
-  The surface slider defaults to **100% (kernel-native opaque)**; dial it down for a frosted look.
-  Changes persist and apply on refresh with no DSH restart.
-- **Zero dependencies.** The host half imports only `node:` builtins; the browser half is one inline
-  script. Nothing in the built artifact has an `import` — which is also why a plain `github:` install
-  works with **no build step and no `prepare` script**.
-
-> 中文完整说明（安装、调参、控件用法、机制约束、排错、自检）见 [README.zh.md](README.zh.md)。
-
-## Screenshots (captured on this machine by `scripts/verify-browser.mjs`)
-
-| | |
+| The diagonal beam sweeps across | The tear reveals DSH underneath |
 | --- | --- |
-| ![boot animation](docs/e2e-1-boot.png) | ![light theme backdrop](docs/e2e-2-app.png) |
-| Boot animation: clip fills the window (with sound), real boot progress bar, permanent "click to skip" pill | Light theme: backdrop fills the window, body-text contrast p5 = **7.90** |
-| ![dark theme backdrop](docs/e2e-3-dark.png) | ![settings, light](docs/e2e-5-settings-light.png) |
-| Dark theme: video clearly visible, body-text contrast p5 = **6.86**, median 16.06 (AA needs 4.5) | Settings view (light): opaque panel — the chat behind does not bleed in |
+| ![Icy-blue beam sweeping from lower-left to upper-right](docs/arrow-strike.png) | ![Diagonal tear showing the light DSH interface underneath](docs/arrow-rift.png) |
 
-![settings, dark](docs/e2e-6-settings-dark.png)
+| Underwater startup frame | Dark theme with the looping video behind it |
+| --- | --- |
+| ![Deep blue underwater bubbles and light rays](docs/boot-underwater.png) | ![Moon-lit illustration in dark mode with the diagonal curtain edge still visible](docs/dark-theme.png) |
 
-Settings view in dark theme. That layer used to be `layer-2` at alpha 0.36 (the worst case) and let the
-chat text show straight through the dialog; it now keeps the kernel's native opaque colour.
+| Transparency panel (light theme) |
+| --- |
+| ![Light theme with the video background and expanded transparency panel](docs/controls-light.png) |
 
-## Sound
+These are real captures of the bundled media and the running plugin. DSH's first-run welcome notice is dismissed in the captures so the skin is easier to see.
 
-The desktop shell sets no `webPreferences.autoplayPolicy`, so Electron's default
-(`no-user-gesture-required`) applies: an unmuted `play()` succeeds and the boot animation starts with
-sound. A plain browser (`dsh web` in Chrome) blocks unmuted autoplay by default; the runtime then
-**falls back to muted playback** (never trapping you on a dead screen) and shows a **separate** sound
-button in the bottom-left — clicking it turns sound on without skipping, so the two intents never
-collide. Set `boot.sound: false` for a silent boot.
+## Highlights
 
-## Transparency
-
-`surface` (dark theme) and `surfaceLight` (light theme) are the two knobs that trade picture strength
-against readability; `veil` / `veilLight` are the scrims over the video. They are deliberately different
-per theme: text is light in dark mode and dark in light mode, and this asset is dark (`YAVG ≈ 0.25`), so
-an equally thin *white* surface drops dark text below 3:1. Measured in a real browser:
-
-| `surface` | `surfaceLight` | dark min / p5 / median | light min / p5 / median |
-| --- | --- | --- | --- |
-| **0.2** | **0.6** | **2.49 / 6.81 / 16.05** | **7.74 / 7.91 / 8.72** |
-| 0.2 | 0.4 | 2.52 / 6.85 / 16.06 | 4.34 / 4.52 / 5.37 |
-| 0.05 | 0.6 | 1.53 / 4.89 / 15.24 | 7.38 / 7.56 / 8.37 |
-| 0 | 0.55 | 1.22 / 4.14 / 14.71 | 5.87 / 6.06 / 6.90 |
-
-p5 (the 95% of frame area) is the meaningful readability number; `--sweep` prints this table live.
-
-## Tuning it in the UI
-
-A small half-transparent pill sits in the bottom-right corner. Clicking it opens a panel with two
-sliders (panel opacity / video scrim), three presets, a **live body-text contrast readout** measured from
-the current video frame, and a reset button.
-
-- Dragging applies immediately; releasing writes to `$DSH_HOME/dsh-video-skin.json` through a
-  `POST`/`DELETE /dsh-video-skin/override` route. Only those four knobs are written; everything else in
-  the file is preserved. A **refresh** picks the values up (no DSH restart), and the file stays
-  hand-editable.
-- A file rather than `localStorage`: the desktop page is served from the `dsh-app://` scheme, where Web
-  Storage availability is not guaranteed.
-- If the write fails (read-only home), the panel says so — it does not pretend to have saved.
-- `Esc` or a click outside closes the panel; `Alt+B` toggles it; `background.controls: false` removes it.
-- The pill sits at `z-index: 900`, **below** the kernel's `Modal` overlay (1000) on purpose: a modal
-  should cover everything, and a wallpaper control must not steal its clicks.
-
----
+- **Purpose-built diagonal transition** — the bundled startup clip starts the effect around media time 9.55 s. A glowing edge sweeps across, splits the real rendered video pixels into two pieces along a jagged ice-blue seam, then closes into the app. The handoff happens around media time 10.49 s.
+- **Audible startup** — a 12.54-second startup clip with audio, sound on by default. Click, `Esc`, Space or Enter skips early. Startup hold/grace settings are configurable.
+- **Looping video background with tuned contrast** — a silent background loop with separate light/dark tuning. The defaults were checked against real foreground/background contrast thresholds in Chromium.
+- **Transparency controls** — click the round corner button or press `Alt+B` for sliders covering dark panel opacity, dark video veil and light panel opacity. The top-right presets are “Close to native”, “Balanced” and “Clearest video”. The same controls appear under **Settings → Diagonal Curtain Break**.
+- **Bring your own media** — upload a local video from the settings page. Startup video, background video and volume can each be overridden in configuration.
+- **Plays well with other wallpaper plugins** — the default `background.mode: "auto"` yields when another wallpaper plugin is active. `"own"` keeps this skin's background; `"off"` disables it.
+- **No runtime dependencies or build step**. Background and transparency edits take effect on refresh; startup settings are read at the next restart.
 
 ## Install
 
+Requires a DeepSeek Harness version that supports `dsh.bundle.patch` and Web client injection. The plugin itself requires Node.js 22 or newer.
+
+### From npm
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1     # writes profile package.json + bundles
-powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1   # removes both again
+dsh plugin --profile desktop add dsh-arrow-diagonal@0.1.7-arrow.3
 ```
 
-**A full restart of DSH is required.** The desktop (Electron) shell serves a static `index.html` and
-collects the index-injection table **once at host startup**, with no refresh path; `tapIndex` never
-applies there. So a newly installed plugin's injection rows only reach the page on the next launch.
+Or paste `dsh-arrow-diagonal@0.1.7-arrow.3` into **Settings → Plugins → Add plugin** in DSH.
 
-## Configure
+### From GitHub
 
-Defaults work as shipped. To tune, write either file (the second wins):
+```powershell
+dsh plugin --profile desktop add "github:liuhaorong/DSH-Arrow-Diagonal#main"
+```
 
-- `<plugin>/video-skin.config.json`
-- `%USERPROFILE%\.dsh\dsh-video-skin.json`
+You can also give `github:liuhaorong/DSH-Arrow-Diagonal#main` to the graphical “Add plugin” control. **Fully quit and reopen DSH** after installing, then start it again.
 
-Changes apply on page refresh. On the desktop shell the boot-animation fields are baked into the
-startup snapshot, so those need a restart.
+If the original `dsh-video-skin` is installed, remove it in Plugins first. Both packages inject a similar interface layer, so do not enable them together.
+
+Remove this package with:
+
+```powershell
+dsh plugin --profile desktop remove dsh-arrow-diagonal
+```
+
+## Using the skin
+
+1. Install and restart DSH. On the next start, the underwater sequence plays; an icy-blue beam breaks the picture diagonally, then the app appears.
+2. Open the round appearance button in the lower-right corner, or press `Alt+B`, to open the transparency panel. `Esc` closes it; changes save to your user config.
+3. Tune the background and panel brightness as you like. The default **Balanced** preset is dark panel opacity **65%**, dark veil **14%**, light panel opacity **60%**, light veil **10%**, and panel **100%**.
+4. For your own video, open **Settings → Diagonal Curtain Break**. Upload or enable a clip there; each file can be up to 96 MiB and may be any MP4 / WebM / OGV format the browser can decode. A custom startup clip that is not the bundled 1920×1080, ~12.533-second clip exits normally without the bespoke arrow transition.
+
+### A note on video decoding
+
+The bundled media uses HEVC (H.265). On this Windows machine, Chrome with GPU decoding passed the full startup, arrow-transition and background-playback checks. If HEVC is unavailable or disabled in your browser/OS, startup or background video may stay black or fail to play. Upload an H.264/VP9 clip in Settings, or turn the clips off in configuration:
 
 ```json
 {
-  "boot":       { "enabled": true, "fadeMs": 1000, "exitMode": "end", "skipFadeMs": 320, "holdMs": 18000, "hint": "点击画面跳过" },
-  "background": { "enabled": true, "veil": 0.32, "surface": 0.5, "delayMs": 1200, "playbackRate": 1 }
+  "boot": { "enabled": false },
+  "background": { "enabled": false }
 }
 ```
 
-`veil` (scrim over the video) and `surface` (opacity of the app's `--dsw-alias-*` surfaces) are the two
-knobs that trade picture strength against text readability.
+## Configuration
 
-## How it is wired
+You do not need to edit files to use the skin: the transparency panel writes its five appearance values to `$DSH_HOME/dsh-arrow-diagonal.json`. Full precedence:
 
-```
-Host half
-  ├─ ctx.on('webserver/index-inject', table => table.push(styleRow, scriptRow))  ← first thing in apply()
-  └─ ctx.inject(['webServer'], …) → /dsh-video-skin/{boot.mp4,background.mp4,config.json}
-                                    with Range / ETag / 206 / 416 / HEAD
-```
+1. **User config (highest)** — `$DSH_HOME/dsh-arrow-diagonal.json`; on Windows this is usually `%USERPROFILE%\.dsh\dsh-arrow-diagonal.json`.
+2. **Deployment config** — `arrow-diagonal.config.json` in the plugin root (normally no need to edit inside `node_modules`).
+3. **Built-in defaults** — see [arrow-diagonal.config.example.json](arrow-diagonal.config.example.json).
 
-Three constraints that must not be broken (each one was paid for):
+Copy the example to either path and change the fields you care about; omitted fields use defaults. `file` may be a package-relative path or an absolute path. Uploaded media is stored in `$DSH_HOME/dsh-arrow-diagonal-media/`.
 
-1. **Never `kind:'script-src'`.** The desktop interpreter `await`s external script rows and a rejection
-   kills `__DSH_BOOT_READY__`, i.e. the whole app fails to start. An inline `kind:'script'` row cannot fail.
-2. **Register the injection listener synchronously in `apply()`.** An object-level `inject` delays `apply`
-   past the host's one-shot collection, and the row then never lands.
-3. **Keep the overlay on `document.body`, never inside `#root`.** The kernel hydrates `#root`'s existing
-   boot DOM (`:scope > [data-dsh-boot]`); inserting a node there breaks hydration.
+Selected defaults:
 
-The backdrop is a `position: fixed; z-index: -1` first child of `body`, so nothing in the app needs a
-`z-index` and no pointer interaction is blocked.
-
-## Verify
-
-```powershell
-node scripts/check-syntax.mjs
-node --test "tests/**/*.test.mjs"
-node scripts/verify-all.mjs
-```
-
-`tests/runtime.test.mjs` runs the injected script inside a stub DOM with a virtual clock and asserts the
-real timing properties (the clip plays to `ended` before the fade; the fade span is always the configured
-`fadeMs`, never the remaining time; a click uses
-`skipFadeMs`; **unmuted is tried first and muted is the fallback**; the sound button toggles sound
-without skipping; the volume fades to 0 with the picture; unknown duration / no first frame / media
-error (retried once) / a never-ready kernel each have an upper bound that never truncates the clip).
-`tests/host.test.mjs` drives the real `apply()`
-against a real HTTP server for the Range, `ETag`, `304`, `416` and cache-header contracts.
-
-Two more suites need a live target:
-
-```powershell
-# 81 assertions (Electron-equivalent autoplay) / 66 (plain browser) in a real headless Chromium over CDP:
-#   --autoplay allow (Electron-equivalent): unmuted playback, no sound button,
-#                                          webkitAudioDecodedByteCount > 0 (the audio track really decodes)
-#   --autoplay block (plain browser)      : muted fallback, sound button visible, a real mouse click on it
-#                                          does NOT skip and does unmute
-# Plus: overlay covers the viewport, a click at the viewport centre really skips, the fade removes the
-# node, the backdrop layer is body's first child at z-index:-1, the --dsw-alias-* tokens really
-# *resolve* to translucent colours, the backdrop video really decodes, and the app really mounted.
-# It also samples the video frame into a canvas and reports measured WCAG contrast for body text
-# (this machine: dark p5 6.86 / median 16.06, light p5 7.90 / median 8.70). --sweep prints the full table.
-node scripts/make-verify-profile.mjs
-node scripts/verify-browser.mjs --url "http://127.0.0.1:19388/?token=..." --shot-dir docs
-node scripts/verify-browser.mjs --url "http://127.0.0.1:19388/?token=..." --autoplay block --port 9445
-
-# Composition rehearsal with the kernel's own loadProfileDirectory, which is the first thing that
-# can throw on the boot path. Needed because `dsh --profile desktop --dump-config` is refused.
-$env:ELECTRON_RUN_AS_NODE='1'
-& 'D:\AI\Agent\DSH官方\DeepSeek Harness.exe' scripts\rehearse-profile.mjs desktop
+```json
+{
+  "boot": {
+    "enabled": true,
+    "file": "assets/boot.mp4",
+    "sound": true,
+    "volume": 1,
+    "fadeMs": 1000,
+    "skipFadeMs": 320,
+    "holdMs": 18000
+  },
+  "background": {
+    "enabled": true,
+    "file": "assets/background.mp4",
+    "mode": "auto",
+    "surface": 0.65,
+    "surfaceLight": 0.6,
+    "veil": 0.14,
+    "veilLight": 0.1,
+    "panel": 1,
+    "controls": true,
+    "delayMs": 1200
+  },
+  "theme": { "mode": "ask" }
+}
 ```
 
-## License
+- `background.surface` is dark panel opacity (0–1), `surfaceLight` is light panel opacity, `veil` / `veilLight` are the corresponding video-veil strengths, and `panel` is the opacity of control/input plates. Higher values are more opaque and closer to native DSH; lower values show more video.
+- If you explicitly set `surface` but omit `surfaceLight`, the light value defaults to `min(1, surface + 0.4)` for compatibility. If both are omitted, the new independent defaults `0.65 / 0.6` apply. The three corner presets change only `surface` and `veil`, leaving `panel` alone.
+- `background.mode`: `auto` (default, yields to another active wallpaper plugin), `own` (always use this skin's background), or `off` (disable the background, equivalent to `background.enabled: false`).
+- `theme.mode`: `ask` (default; when DSH is in a light theme, asks before switching back to dark), `auto`, or `off`.
+- The arrow transition has no separate switch. It appears only for the bundled startup clip (1920×1080, about 12.533 seconds) and only when the system has not requested reduced motion. Other startup clips use the normal fade/exit path.
 
-MIT — see [LICENSE](LICENSE).
+## Compatibility and verification
+
+- Release `0.1.7-arrow.3` passes **102 Node unit tests**, syntax checks, and the asset/package/installer checks in `scripts/verify-all.mjs`.
+- The real-Chromium end-to-end suite `scripts/verify-browser.mjs` passes **81/81 checks** in an isolated profile with GPU enabled and autoplay allowed: startup, skip/auto-exit, arrow canvas, dark/light looping background, transparency panel/presets, upload/selection, yielding to another wallpaper, and legibility. Measured contrast against the thresholds for the bundled media: dark minimum 6.55, 5th percentile 6.88, median 15.92; light minimum 7.52, 5th percentile 7.76, median 9.30.
+- Headless Chromium without GPU cannot decode HEVC, so those media checks fail in that environment; that is not a transparency or CSS fault. The browser test no longer passes `--disable-gpu` and needs a desktop browser that can decode HEVC.
+- The E2E script needs a reachable DSH debugging port and an isolated profile; do not point it at your everyday DSH configuration. Maintenance and publishing notes are in [PUBLISHING.md](PUBLISHING.md).
+
+## Repository map
+
+- `index.js` / `lib/` — host Cordis plugin, HTTP routes, config reader, boot/background media and upload management.
+- `runtime/skin.js`, `runtime/skin.css` — injected browser stage, background layer, arrow canvas, light/dark adaptation and transparency UI.
+- `client.js` — the “Diagonal Curtain Break” card and media upload in DSH Settings.
+- `assets/boot.mp4`, `assets/background.mp4` — bundled startup and background clips.
+- `tests/` — Node host/config tests; `scripts/verify-*.mjs` — static, HTTP, browser and reproducible-build checks.
+- `docs/` — the captures above.
+
+## License and provenance
+
+MIT. The original `dsh-video-skin` was created by **Something11235**. This fork starts from its published `0.1.7-arrow.2` release, changes package/repository identity and documentation, fixes transparency defaults, and re-verifies the result. Modifications are © 2026 **liuhaorong**. This is not an official release by the original author, who is not responsible for changes here. See [LICENSE](LICENSE) for the full notices.

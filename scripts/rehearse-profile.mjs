@@ -10,7 +10,8 @@
  *
  * 用法（必须 Electron-as-node，普通 node 读不了 asar）：
  *   $env:ELECTRON_RUN_AS_NODE='1'
- *   & 'D:\AI\Agent\DSH官方\DeepSeek Harness.exe' scripts/rehearse-profile.mjs [profileName]
+ *   $env:DSH_INSTALL='<DSH install directory (contains resources/app.asar)>'
+ *   & "$env:DSH_INSTALL\DeepSeek Harness.exe" scripts/rehearse-profile.mjs [profileName]
  *
  * 退出码：0 = 组合成功且本插件恰好一层、patch 行正确；1 = 组合失败；2 = 组合成功但插件没接上。
  */
@@ -21,7 +22,11 @@ import process from 'node:process'
 import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const INSTALL = process.env.DSH_INSTALL ?? 'D:/AI/Agent/DSH官方'
+const INSTALL = process.env.DSH_INSTALL
+if (!INSTALL) {
+  console.error('请先设置 DSH_INSTALL 为 DSH 安装目录（该目录下应有 resources/app.asar 和 DSH 可执行文件）。')
+  process.exit(1)
+}
 const KERNEL = `${INSTALL}/resources/app.asar/dsh/node_modules/@deepseek-ai`
 const home = process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh')
 const profile = process.argv[2] ?? 'desktop'

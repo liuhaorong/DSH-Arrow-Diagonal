@@ -19,8 +19,8 @@
  *   node scripts/verify-repo.mjs --backup    # git clone --bare 到仓库**外面**的镜像
  *   node scripts/verify-repo.mjs --restore   # （骨架/refs 都没了时）从镜像恢复
  *
- * 备份默认放在 `%LOCALAPPDATA%\dsh-video-skin\mirror.git`（Windows）或
- * `$XDG_DATA_HOME/dsh-video-skin/mirror.git`，可用 `--mirror <目录>` 指定。
+ * 备份默认放在 `%LOCALAPPDATA%\dsh-arrow-diagonal\mirror.git`（Windows）或
+ * `$XDG_DATA_HOME/dsh-arrow-diagonal/mirror.git`，可用 `--mirror <目录>` 指定。
  * 放在仓库外面是刻意的：仓库被删时它不会跟着没。
  */
 import { spawnSync } from 'node:child_process'
@@ -47,7 +47,7 @@ for (let i = 2; i < process.argv.length; i += 1) {
 /** 默认镜像位置：刻意放在仓库外面。 */
 function defaultMirror() {
   const local = process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local')
-  return path.join(local, 'dsh-video-skin', 'mirror.git')
+  return path.join(local, 'dsh-arrow-diagonal', 'mirror.git')
 }
 
 const mirrorPath = args.mirror === '' ? defaultMirror() : path.resolve(args.mirror)
@@ -130,7 +130,7 @@ function repair() {
     check(false, 'refs/heads/main 还在（修复的前提）', '分支指向也没了 —— 用 --restore 从镜像恢复')
     return false
   }
-  const origin = args.remote !== '' ? args.remote : readOrigin() || 'https://github.com/Something11235/dsh-video-skin.git'
+  const origin = args.remote !== '' ? args.remote : readOrigin() || 'https://github.com/liuhaorong/DSH-Arrow-Diagonal.git'
   const init = git(['init'])
   check(init.ok, 'git init（补回 HEAD/config/objects 骨架）', init.out.split('\n')[0])
   const symbolic = git(['symbolic-ref', 'HEAD', `refs/heads/${branch}`])
@@ -179,7 +179,7 @@ function restore() {
     check(false, `镜像存在（${mirrorPath}）`, '没有镜像可恢复 —— 先用 --backup 建一个，最好在仓库健康时就建')
     return false
   }
-  const origin = args.remote !== '' ? args.remote : readOrigin() || 'https://github.com/Something11235/dsh-video-skin.git'
+  const origin = args.remote !== '' ? args.remote : readOrigin() || 'https://github.com/liuhaorong/DSH-Arrow-Diagonal.git'
   // 把坏掉的 .git 挪开（不直接删，留着万一要捞东西）。
   if (fs.existsSync(gitDir)) {
     const parked = `${gitDir}.broken-${Date.now()}`

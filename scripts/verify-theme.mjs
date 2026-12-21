@@ -7,7 +7,7 @@
  *        - id: ui-theme
  *          name: "@deepseek-ai/dsh-client-ui-theme"
  *          config: { preference: light }
- *   3. 删掉 `.verify-home/dsh-video-skin.theme.json`（保证是"没问过"的状态）
+ *   3. 删掉 `.verify-home/dsh-arrow-diagonal.theme.json`（保证是"没问过"的状态）
  *   4. 启动实例，再跑本脚本
  *
  * 断言的是整条链（默认 mode=ask，只问不改）：
@@ -48,7 +48,7 @@ if (browser === undefined) {
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const base = args.url.split('/?')[0]
-const themeUrl = `${base}/dsh-video-skin/theme`
+const themeUrl = `${base}/dsh-arrow-diagonal/theme`
 
 class Cdp {
   constructor(url) {
@@ -110,7 +110,7 @@ function check(ok, title, detail) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${title}${ok || detail === undefined ? '' : `\n       ${JSON.stringify(detail)}`}`)
 }
 
-const markerFile = path.join(args.dshHome, 'dsh-video-skin.theme.json')
+const markerFile = path.join(args.dshHome, 'dsh-arrow-diagonal.theme.json')
 /** 读一次性标记。 */
 function readMarker() {
   try {
@@ -123,7 +123,7 @@ function readMarker() {
 const beforeMarker = readMarker()
 check(beforeMarker === null, '开跑前没有标记文件（"没问过"的干净状态）', beforeMarker)
 
-const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-theme-chrome-'))
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-theme-chrome-'))
 const child = spawn(
   browser,
   [
@@ -183,9 +183,9 @@ try {
   check(lightNow === true, '页面此刻仍是浅色（**没有被偷偷改掉**）', { lightNow })
 
   const notice = await cdp.evaluate(`(() => {
-    const box = document.querySelector('#dsvs-theme-notice')
+    const box = document.querySelector('#dsad-theme-notice')
     if (box === null) return { found: false }
-    const buttons = Array.from(box.querySelectorAll('.dsvs-theme-action')).map((node) => node.textContent)
+    const buttons = Array.from(box.querySelectorAll('.dsad-theme-action')).map((node) => node.textContent)
     return { found: true, text: (box.textContent || '').replace(/\\s+/g, ' ').trim(), buttons }
   })()`)
   check(notice.found === true, '弹出了"要切到深色吗"的提示', notice)
@@ -203,7 +203,7 @@ try {
 
   // 点「切到深色」
   const clicked = await cdp.evaluate(`(() => {
-    const button = document.querySelector('.dsvs-theme-primary')
+    const button = document.querySelector('.dsad-theme-primary')
     if (button === null) return false
     button.click()
     return true
@@ -213,7 +213,7 @@ try {
 
   const afterSwitch = await cdp.evaluate(`(() => ({
     dark: document.body.hasAttribute('data-ds-dark-theme'),
-    noticeGone: document.querySelector('#dsvs-theme-notice') === null,
+    noticeGone: document.querySelector('#dsad-theme-notice') === null,
   }))()`)
   check(afterSwitch.noticeGone === true, '提示点了就消失', afterSwitch)
   check(afterSwitch.dark === true, '内核 settings 生效：页面真的变深色了', afterSwitch)

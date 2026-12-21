@@ -121,7 +121,7 @@ const clickByText = (text, exact = false) => `(() => {
   return true
 })()`
 
-const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-settings-'))
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-settings-'))
 const child = spawn(
   browser,
   [
@@ -188,10 +188,10 @@ try {
 
   // 客户端模块有没有跑起来（client.js 里的标记）
   const clientState = await cdp.evaluate(`(() => ({
-    loaded: window.__DSH_VIDEO_SKIN_CLIENT__ === 'v1',
-    applied: window.__DSH_VIDEO_SKIN_APPLY__ === true,
-    slotReady: window.__DSH_VIDEO_SKIN_SLOT__ === true,
-    error: window.__DSH_VIDEO_SKIN_ERR__ || '',
+    loaded: window.__DSH_ARROW_DIAGONAL_CLIENT__ === 'v1',
+    applied: window.__DSH_ARROW_DIAGONAL_APPLY__ === true,
+    slotReady: window.__DSH_ARROW_DIAGONAL_SLOT__ === true,
+    error: window.__DSH_ARROW_DIAGONAL_ERR__ || '',
   }))()`)
   check(clientState.loaded === true, '客户端模块执行了（client.js 被加载）', clientState)
   check(clientState.applied === true, 'apply() 被调用了', clientState)
@@ -240,10 +240,10 @@ try {
     check(page.auto && page.own, '背景归属的两个按钮在', page)
 
     // 真的能改：点「始终接管」→ 宿主配置变化
-    const before = await (await fetch(`${base}/dsh-video-skin/media`)).json()
+    const before = await (await fetch(`${base}/dsh-arrow-diagonal/media`)).json()
     await cdp.evaluate(clickByText('始终接管', true))
     await sleep(1400)
-    const after = await (await fetch(`${base}/dsh-video-skin/media`)).json()
+    const after = await (await fetch(`${base}/dsh-arrow-diagonal/media`)).json()
     check(after.background.mode === 'own', '在设置页点「始终接管」，宿主配置真的变了', {
       before: before.background.mode,
       after: after.background.mode,
@@ -252,7 +252,7 @@ try {
     // 收尾：切回自动让路
     await cdp.evaluate(clickByText('自动让路', true))
     await sleep(1200)
-    const restored = await (await fetch(`${base}/dsh-video-skin/media`)).json()
+    const restored = await (await fetch(`${base}/dsh-arrow-diagonal/media`)).json()
     check(restored.background.mode === 'auto', '切回「自动让路」（收尾无残留）', restored.background.mode)
   }
 } catch (error) {

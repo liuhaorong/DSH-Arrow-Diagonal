@@ -1,5 +1,5 @@
 /**
- * dsh-video-skin —— 客户端那一半（只干一件事：往 **DSH 设置页** 里加一张"视频皮肤"卡片）。
+ * dsh-arrow-diagonal —— 客户端那一半（只干一件事：往 **DSH 设置页** 里加一张"视频皮肤"卡片）。
  *
  * 为什么需要它：设置页的左侧列表来自客户端的 `settings.section` 插槽（Token Monitor、
  * 刷B站、侧边卡片那些都是这么进去的）。本插件的主体是宿主插件 + 内联注入的运行时，
@@ -9,24 +9,24 @@
  * 改完这个文件重启 / 热替换即可。
  *
  * 数据全部走本插件已有的宿主路由（不新增接口）：
- *   GET  /dsh-video-skin/config.json     当前生效配置
- *   POST /dsh-video-skin/override        透明度（surface / veil / panel）
- *   POST /dsh-video-skin/media?slot=..   素材开关、上传、恢复默认、背景归属
+ *   GET  /dsh-arrow-diagonal/config.json     当前生效配置
+ *   POST /dsh-arrow-diagonal/override        透明度（surface / veil / panel）
+ *   POST /dsh-arrow-diagonal/media?slot=..   素材开关、上传、恢复默认、背景归属
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-video-skin',
+  id: 'dsh-arrow-diagonal',
   factory: (require) => {
     var module = { exports: {} }
     var exports = module.exports
     var React = require('react')
     var h = React.createElement
 
-    // 排查用标记：模块体真的执行过（页面里 `window.__DSH_VIDEO_SKIN_CLIENT__` 应为 'v1'）。
-    window.__DSH_VIDEO_SKIN_CLIENT__ = 'v1'
+// 排查用标记：模块体真的执行过（页面里 `window.__DSH_ARROW_DIAGONAL_CLIENT__` 应为 'v1'）。
+window.__DSH_ARROW_DIAGONAL_CLIENT__ = 'v1'
 
-    var CONFIG_URL = '/dsh-video-skin/config.json'
-    var OVERRIDE_URL = '/dsh-video-skin/override'
-    var MEDIA_URL = '/dsh-video-skin/media'
+    var CONFIG_URL = '/dsh-arrow-diagonal/config.json'
+    var OVERRIDE_URL = '/dsh-arrow-diagonal/override'
+    var MEDIA_URL = '/dsh-arrow-diagonal/media'
 
     /** 设置页里三行滑块的上限（和悬浮面板一致，都是百分比取整）。 */
     var SLIDERS = [
@@ -396,23 +396,23 @@ window.__ModuleLoader__.load({
     /** 注册设置页。`settings.section` 是列表插槽：一条 = 设置左侧的一个入口。 */
     function apply(ctx) {
       // 排查标记：apply 被调用 / 插槽就绪 / 注册成功或失败，页面里都能读到。
-      window.__DSH_VIDEO_SKIN_APPLY__ = true
+      window.__DSH_ARROW_DIAGONAL_APPLY__ = true
       ctx.slots.inject('settings.section', function () {
-        window.__DSH_VIDEO_SKIN_SLOT__ = true
+        window.__DSH_ARROW_DIAGONAL_SLOT__ = true
         try {
           return ctx.slots.register(
             {
               name: 'settings.section',
-              id: 'video-skin',
+              id: 'arrow-diagonal',
               order: 24,
               label: function () {
-                return '视频皮肤'
+                return '斜射破幕'
               },
             },
             SettingsPage,
           )
         } catch (error) {
-          window.__DSH_VIDEO_SKIN_ERR__ = String((error && error.message) || error)
+          window.__DSH_ARROW_DIAGONAL_ERR__ = String((error && error.message) || error)
           throw error
         }
       })

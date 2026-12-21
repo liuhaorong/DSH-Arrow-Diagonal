@@ -1,7 +1,7 @@
 {
-  "name": "dsh-video-skin",
-  "version": "0.1.7-arrow.2",
-  "description": "DSH 视频皮肤 · 斜射破幕版：保留横射镜头，9.55 秒沿冰蓝拖尾从左下向右上撕开画面。",
+  "name": "dsh-arrow-diagonal",
+  "version": "0.1.7-arrow.3",
+  "description": "斜射破幕 · DSH 视频皮肤：保留横射镜头，9.55 秒沿冰蓝拖尾从左下向右上撕开画面。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -20,20 +20,20 @@
     "docs",
     "cordis.patch.yml",
     "PUBLISHING.md",
-    "video-skin.config.example.json",
+    "arrow-diagonal.config.example.json",
     "README.md",
     "README.zh.md",
     "LICENSE"
   ],
   "license": "MIT",
-  "author": "Something11235",
+  "author": "liuhaorong",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Something11235/dsh-video-skin.git"
+    "url": "git+https://github.com/liuhaorong/DSH-Arrow-Diagonal.git"
   },
-  "homepage": "https://github.com/Something11235/dsh-video-skin#readme",
+  "homepage": "https://github.com/liuhaorong/DSH-Arrow-Diagonal#readme",
   "bugs": {
-    "url": "https://github.com/Something11235/dsh-video-skin/issues"
+    "url": "https://github.com/liuhaorong/DSH-Arrow-Diagonal/issues"
   },
   "publishConfig": {
     "access": "public",
@@ -52,7 +52,8 @@
     "wallpaper",
     "boot-animation",
     "splash",
-    "skin"
+    "skin",
+    "diagonal-curtain-break"
   ],
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",

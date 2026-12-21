@@ -55,15 +55,15 @@ import { BOOTSTRAP_GLOBAL, buildInjectionRows } from '../lib/injections.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const packageRoot = path.resolve(here, '..')
 const ROUTES = {
-  boot: '/dsh-video-skin/boot.mp4',
-  background: '/dsh-video-skin/background.mp4',
-  config: '/dsh-video-skin/config.json',
-  override: '/dsh-video-skin/override',
+  boot: '/dsh-arrow-diagonal/boot.mp4',
+  background: '/dsh-arrow-diagonal/background.mp4',
+  config: '/dsh-arrow-diagonal/config.json',
+  override: '/dsh-arrow-diagonal/override',
 }
 const resolve = (raw) => resolveConfig(raw, { packageRoot, routes: ROUTES, version: 'test' })
 
 function tmpdir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-'))
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-'))
 }
 
 // ────────────────────────────── Range ──────────────────────────────
@@ -144,7 +144,12 @@ test('resolveConfig 默认值：素材解析成路由，可调项取默认', () 
   assert.equal(client.boot.sound, true)
   assert.equal(client.boot.volume, 1)
   assert.equal(client.boot.skipLabel, DEFAULT_CONFIG.boot.skipLabel)
-  assert.ok(client.background.surface <= 0.35, '表面默认不能太实，否则看不清视频')
+  assert.equal(client.background.surface, 0.65, '新随包背景较亮：暗色默认 surface 需保住正文对比度')
+  assert.equal(client.background.surfaceLight, 0.6, '默认亮色 surface 不被暗色 .65 + .4 夹成 1')
+  assert.ok(
+    (1 - client.background.surface) * (1 - client.background.veil) >= 0.25,
+    '默认仍需保住至少约 25% 的视频画面，不能靠完全盖住素材换可读性',
+  )
   assert.ok(client.background.veil <= 0.3, '蒙版默认不能太重，否则看不清视频')
 })
 
@@ -463,7 +468,7 @@ test('describeMedia：认得出"用的是自定义素材"', () => {
 
 test('writeMediaConfig：只动 slot 下的 enabled/file，其余内容原样保留', () => {
   const home = tmpdir()
-  const file = path.join(home, 'dsh-video-skin.json')
+  const file = path.join(home, 'dsh-arrow-diagonal.json')
   fs.writeFileSync(file, `${JSON.stringify({ background: { veil: 0.3 }, theme: { mode: 'ask' } }, null, 2)}\n`)
   // 关掉开机动画
   writeMediaConfig({ homeDir: home, patch: { boot: { enabled: false } } })
@@ -523,14 +528,14 @@ test('background.mode：默认 auto，own 才强制接管，off 等价于关掉'
 test('writeMediaConfig：mode 只接受 auto/own/off', () => {
   const home = tmpdir()
   writeMediaConfig({ homeDir: home, patch: { background: { mode: 'own' } } })
-  let raw = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+  let raw = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
   assert.equal(raw.background.mode, 'own')
   // 非法值不写
   writeMediaConfig({ homeDir: home, patch: { background: { mode: 'hijack' } } })
-  raw = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+  raw = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
   assert.equal(raw.background.mode, 'own', '非法 mode 不该覆盖')
   // 删掉 mode 回到默认
   writeMediaConfig({ homeDir: home, patch: { background: { mode: undefined } } })
-  raw = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+  raw = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
   assert.equal(raw.background, undefined, '唯一一项被删掉后整个 background 段也去掉')
 })

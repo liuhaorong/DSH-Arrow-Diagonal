@@ -1,5 +1,5 @@
 /*
- * dsh-video-skin — 注入到 index.html 的浏览器运行时。
+ * dsh-arrow-diagonal — 注入到 index.html 的浏览器运行时。
  *
  * 这个文件是**脚本文本**，不是模块：宿主把它整个读出来，作为一个
  * `{ kind: 'script', placement: 'body' }` 的结构化注入行塞进 index.html。
@@ -32,14 +32,14 @@
 ;(function (global) {
   'use strict'
 
-  var NS = '__DSH_VIDEO_SKIN__'
+  var NS = '__DSH_ARROW_DIAGONAL__'
 
   // 已经跑过一次就不再重复（重复挂载/重复注入行都能安全忽略）。
-  if (global.__DSH_VIDEO_SKIN_STARTED__ === true) return
+  if (global.__DSH_ARROW_DIAGONAL_STARTED__ === true) return
   var cfg = global[NS]
   if (cfg === null || typeof cfg !== 'object') return
   if (typeof global.document !== 'object' || global.document === null) return
-  global.__DSH_VIDEO_SKIN_STARTED__ = true
+  global.__DSH_ARROW_DIAGONAL_STARTED__ = true
 
   var doc = global.document
   var bootCfg = isObject(cfg.boot) ? cfg.boot : {}
@@ -103,15 +103,15 @@
    *   语义只有一句话："此刻有一张壁纸在台上"。
    *
    * 规则：只要有值（且不是 off/false/0）就说明壁纸在台上；默认（`background.mode: 'auto'`）
-   * 我们就**让路**：不建背景层、不挂 `data-dsvs`，让壁纸透出来。壁纸撤掉后自动把背景重建起来。
+   * 我们就**让路**：不建背景层、不挂 `data-dsad`，让壁纸透出来。壁纸撤掉后自动把背景重建起来。
    * 我们**只读**这个属性、从不写它 —— 依赖别人的公开标记，不依赖它的内部类名。
    *
-   * 这条约定是双向的 —— 我们也在 `<html>` 上挂只读标记 `data-dsvs-background="on"`，
-   * 别的插件想避让时可以直接读它，不必去猜 `#dsvs-backdrop` 在不在。
+   * 这条约定是双向的 —— 我们也在 `<html>` 上挂只读标记 `data-dsad-background="on"`，
+   * 别的插件想避让时可以直接读它，不必去猜 `#dsad-backdrop` 在不在。
    */
   var WALLPAPER_ATTR = 'data-we-wallpaper'
   /** 我们自己对外暴露的只读标记：本插件此刻是否真的在管背景。 */
-  var BACKGROUND_ATTR = 'data-dsvs-background'
+  var BACKGROUND_ATTR = 'data-dsad-background'
   /** 壁纸标记的观察者（`background.mode` 不是 auto 时不需要）。 */
   var wallpaperObserver = null
   /** 素材区控制器（壁纸状态变了要刷新那行文字）。 */
@@ -172,7 +172,7 @@
       } catch (error) {
         var failures = api.state.failures
         failures.push(label + ':' + ((error && error.message) || String(error)))
-        if (global.console && global.console.error) global.console.error('[video-skin] ' + label, error)
+        if (global.console && global.console.error) global.console.error('[arrow-diagonal] ' + label, error)
         return undefined
       }
     }
@@ -183,10 +183,10 @@
     return global.setTimeout(fn, 50)
   }
 
-  /** 诊断开关：地址加 ?dsvsdiag=1，提示行变成实时读数。 */
+  /** 诊断开关：地址加 ?dsaddiag=1，提示行变成实时读数。 */
   var DIAG = false
   try {
-    DIAG = String((global.location && global.location.search) || '').indexOf('dsvsdiag=1') >= 0
+    DIAG = String((global.location && global.location.search) || '').indexOf('dsaddiag=1') >= 0
   } catch (error) {
     DIAG = false
   }
@@ -212,32 +212,32 @@
     var wantSound = bootCfg.sound !== false
     var volume = num(bootCfg.volume, 1, 0, 1)
 
-    var root = el('div', 'dsvs-boot')
+    var root = el('div', 'dsad-boot')
     root.setAttribute('role', 'dialog')
     root.setAttribute('aria-label', '启动动画')
     root.setAttribute('data-state', 'idle')
-    root.style.setProperty('--dsvs-boot-fade', fadeMs + 'ms')
+    root.style.setProperty('--dsad-boot-fade', fadeMs + 'ms')
 
-    var veil = el('div', 'dsvs-boot-veil')
-    var ui = el('div', 'dsvs-boot-ui')
-    var bar = el('div', 'dsvs-boot-bar')
-    var fill = el('div', 'dsvs-boot-fill')
+    var veil = el('div', 'dsad-boot-veil')
+    var ui = el('div', 'dsad-boot-ui')
+    var bar = el('div', 'dsad-boot-bar')
+    var fill = el('div', 'dsad-boot-fill')
     bar.appendChild(fill)
-    var hint = el('div', 'dsvs-boot-hint', hintIdle)
+    var hint = el('div', 'dsad-boot-hint', hintIdle)
     ui.appendChild(bar)
     ui.appendChild(hint)
 
-    var skip = el('div', 'dsvs-boot-skip')
-    skip.appendChild(el('span', 'dsvs-boot-skip-glyph', '▶'))
+    var skip = el('div', 'dsad-boot-skip')
+    skip.appendChild(el('span', 'dsad-boot-skip-glyph', '▶'))
     skip.appendChild(
       el('span', null, typeof bootCfg.skipLabel === 'string' && bootCfg.skipLabel ? bootCfg.skipLabel : '点击画面跳过'),
     )
 
     // 声音开关是**独立**的命中区：点它只开声音、不跳过。
     // 浏览器把未静音的自动播放拦下来时它才出现，所以默认是隐藏的。
-    var soundButton = el('div', 'dsvs-boot-sound')
+    var soundButton = el('div', 'dsad-boot-sound')
     soundButton.setAttribute('data-visible', '0')
-    soundButton.appendChild(el('span', 'dsvs-boot-sound-glyph', '🔇'))
+    soundButton.appendChild(el('span', 'dsad-boot-sound-glyph', '🔇'))
     soundButton.appendChild(
       el(
         'span',
@@ -312,7 +312,7 @@
       api.state.entered = true
       api.state.reason = reason
       var ms = Math.round(num(span, fadeMs, 80, 6000))
-      root.style.setProperty('--dsvs-boot-fade', ms + 'ms')
+      root.style.setProperty('--dsad-boot-fade', ms + 'ms')
       root.setAttribute('data-state', 'leaving')
       // 有声音时把音量一起淡到 0，而不是让画面淡完、声音被 pause 硬切。
       fadeAudio(ms)
@@ -323,7 +323,7 @@
         var media = state.video
         if (global.console && global.console.info) {
           global.console.info(
-            '[video-skin] boot overlay leaving: reason=' + reason +
+            '[arrow-diagonal] boot overlay leaving: reason=' + reason +
               ' fade=' + ms + 'ms' +
               ' t=' + (media && isFinite(media.currentTime) ? media.currentTime.toFixed(2) : '?') +
               ' dur=' + (media && isFinite(media.duration) ? media.duration.toFixed(2) : '?') +
@@ -700,7 +700,7 @@
           if (!canvas && t > strike + sweep) return // late startup: original end handoff
           try {
             if (!canvas) {
-              canvas = el('canvas', 'dsvs-rift')
+              canvas = el('canvas', 'dsad-rift')
               ctx = canvas.getContext('2d')
               if (!ctx) return
               canvas.setAttribute('aria-hidden', 'true')
@@ -724,7 +724,7 @@
 
     function mountVideo() {
       var video = doc.createElement('video')
-      video.className = 'dsvs-boot-video'
+      video.className = 'dsad-boot-video'
       // 先按配置决定静音状态：桌面版（Electron 默认 no-user-gesture-required）能直接带声播，
       // 普通浏览器会被拒 —— 那条路上自动退回静音并亮出独立的声音开关。
       state.silenced = !wantSound
@@ -938,7 +938,7 @@
      */
     function onSoundControl(event) {
       var node = event && event.target
-      return !!(node && typeof node.closest === 'function' && node.closest('.dsvs-boot-sound'))
+      return !!(node && typeof node.closest === 'function' && node.closest('.dsad-boot-sound'))
     }
 
     soundButton.addEventListener('pointerdown', function (event) {
@@ -970,14 +970,15 @@
 
   function applyVisuals(config) {
     var bg = isObject(config.background) ? config.background : {}
-    var surface = num(bg.surface, 0.2, 0, 1)
+    var surface = num(bg.surface, 0.65, 0, 1)
     var veil = num(bg.veil, 0.14, 0, 0.92)
     // 暗色和亮色的表面**不能共用一个值**，这是实测出来的：
-    //   暗主题 = 浅色文字 + 深色表面。表面薄一点，底色还是被深色表面压住，对比度掉得慢。
-    //   亮主题 = 深色文字 + 白色表面。视频整体偏暗（这条素材 YAVG≈0.25），白面一薄，
-    //            有效底色就变成中灰，深色文字立刻掉到 3:1 以下。
-    // 所以亮主题默认更实（surface + 0.4），用一个只压暗主题的旋钮是调不出两边都行的。
-    var surfaceLight = num(bg.surfaceLight, Math.min(1, surface + 0.4), 0, 1)
+    //   暗主题 = 浅色文字 + 深色表面。随包 0.1.7-arrow 背景有很亮的光束和星点，实测
+    //            暗色 0.2 时 p5 只有约 2.2:1；0.65 时整个循环都能保持约 6.9:1 以上。
+    //   亮主题 = 深色文字 + 白色表面。默认 0.6；否则暗视频透过薄白面会把深色字压到
+    //            3:1 以下。宿主总是下发 resolved 的 surfaceLight，这里只作无宿主兜底。
+    // 用户拖「画布不透明度」时，applyFromInputs 仍会按 min(1, surface + 0.4) 同步亮色。
+    var surfaceLight = num(bg.surfaceLight, 0.6, 0, 1)
     var veilLight = num(bg.veilLight, veil * 0.7, 0, 0.92)
     var root = doc.documentElement
     if (root && root.style && typeof root.style.setProperty === 'function') {
@@ -990,10 +991,10 @@
         root.style.setProperty(prefix + 'surface', String(base))
         root.style.setProperty(prefix + 'sidebar', String(Math.min(1, base + 0.06)))
       }
-      setSurface('--dsvs-', surface)
-      setSurface('--dsvs-l-', surfaceLight)
+      setSurface('--dsad-', surface)
+      setSurface('--dsad-l-', surfaceLight)
 
-      // 抬起来的表面：panel=1 就**不覆盖**（去掉 data-dsvs-panel，CSS 里那两条规则不生效）；
+      // 抬起来的表面：panel=1 就**不覆盖**（去掉 data-dsad-panel，CSS 里那两条规则不生效）；
       // panel<1 时才写派生值并挂上属性。用属性开关而不是把值写成 1：
       // 写 1 也等于不透明，但那用的是我们估的颜色，不是内核原生色。
       var panel = num(bg.panel, 1, 0, 1)
@@ -1002,19 +1003,19 @@
         var round3 = function (value) {
           return String(Math.round(Math.min(1, value) * 1000) / 1000)
         }
-        root.style.setProperty('--dsvs-panel-1', round3(panel))
-        root.style.setProperty('--dsvs-panel-2', round3(panel + 0.06))
-        root.style.setProperty('--dsvs-panel-3', round3(panel + 0.1))
-        root.setAttribute('data-dsvs-panel', 'on')
+        root.style.setProperty('--dsad-panel-1', round3(panel))
+        root.style.setProperty('--dsad-panel-2', round3(panel + 0.06))
+        root.style.setProperty('--dsad-panel-3', round3(panel + 0.1))
+        root.setAttribute('data-dsad-panel', 'on')
       } else {
-        root.removeAttribute('data-dsvs-panel')
-        root.style.removeProperty('--dsvs-panel-1')
-        root.style.removeProperty('--dsvs-panel-2')
-        root.style.removeProperty('--dsvs-panel-3')
+        root.removeAttribute('data-dsad-panel')
+        root.style.removeProperty('--dsad-panel-1')
+        root.style.removeProperty('--dsad-panel-2')
+        root.style.removeProperty('--dsad-panel-3')
       }
 
-      root.style.setProperty('--dsvs-veil', String(veil))
-      root.style.setProperty('--dsvs-l-veil', String(veilLight))
+      root.style.setProperty('--dsad-veil', String(veil))
+      root.style.setProperty('--dsad-l-veil', String(veilLight))
     }
   }
 
@@ -1047,9 +1048,9 @@
         }
       }
       knobListeners.length = 0
-      var pill = doc.getElementById('dsvs-knobs-pill')
+      var pill = doc.getElementById('dsad-knobs-pill')
       if (pill !== null) pill.remove()
-      var panel = doc.getElementById('dsvs-knobs')
+      var panel = doc.getElementById('dsad-knobs')
       if (panel !== null) panel.remove()
       // 主题提示同理：它解释的是"为什么界面变深了"，背景层都没了就别留着。
       themeNotice = null
@@ -1057,15 +1058,15 @@
         global.clearTimeout(themeTimer)
         themeTimer = null
       }
-      var notice = doc.getElementById('dsvs-theme-notice')
+      var notice = doc.getElementById('dsad-theme-notice')
       if (notice !== null) notice.remove()
     } catch (error) {
       /* 尽力而为 */
     }
     backdrop = null
-    // 撤掉 data-dsvs ⇒ skin.css 里所有表面半透明规则立刻失效，界面回到原生外观。
+    // 撤掉 data-dsad ⇒ skin.css 里所有表面半透明规则立刻失效，界面回到原生外观。
     try {
-      doc.documentElement.removeAttribute('data-dsvs')
+      doc.documentElement.removeAttribute('data-dsad')
       doc.documentElement.removeAttribute(BACKGROUND_ATTR)
     } catch (error) {
       /* 尽力而为 */
@@ -1101,7 +1102,7 @@
     backdrop = null
     // 没有画面就不能再让表面半透明，否则界面会变成"没有背景、字还发灰"。
     try {
-      doc.documentElement.removeAttribute('data-dsvs')
+      doc.documentElement.removeAttribute('data-dsad')
       doc.documentElement.removeAttribute(BACKGROUND_ATTR)
     } catch (error) {
       /* 尽力而为 */
@@ -1143,7 +1144,7 @@
    * 拉一次运行期配置（no-store 的 JSON 路由）。
    *
    * 注入行里带的是**宿主启动时的快照**，所以蒙版/表面不透明度这类"看着调"的值如果只认快照，
-   * 每次微调都得重启 DSH。这里在建背景层**之前**先问一次：配了 `dsh-video-skin.json`
+   * 每次微调都得重启 DSH。这里在建背景层**之前**先问一次：配了 `dsh-arrow-diagonal.json`
    * 就立刻生效，刷新页面即可，失败**完全无害**（退回快照值）。
    * @returns {Promise<Record<string, unknown> | null>} 配置，拿不到就是 null。
    */
@@ -1185,7 +1186,7 @@
    *
    * 约定来自 issue #4：dsh-wallpaper-engine 在"有壁纸时"给 body 挂
    * `data-we-wallpaper`（值为 `on`），清空壁纸时摘掉。做的是**单向让路**：
-   * 我们只读、从不写这个属性；我们对外暴露的是自己的 `data-dsvs-background`。
+   * 我们只读、从不写这个属性；我们对外暴露的是自己的 `data-dsad-background`。
    * @returns {boolean} 是否有别的壁纸在台上。
    */
   function otherWallpaperActive() {
@@ -1290,7 +1291,7 @@
     if (!doc.body) return
     // 先装上观察者：不管这次建不建层，之后壁纸来/走都要能重新裁决。
     startWallpaperWatch()
-    // 别的壁纸插件在台上 → 让路：不建层、不挂 data-dsvs，让壁纸透出来。
+    // 别的壁纸插件在台上 → 让路：不建层、不挂 data-dsad，让壁纸透出来。
     // 面板仍然要挂（否则用户没有入口去改"始终接管"）。
     if (shouldYieldToWallpaper()) {
       markYield(true)
@@ -1312,9 +1313,9 @@
     }
 
     var layer = el('div', null)
-    layer.id = 'dsvs-backdrop'
+    layer.id = 'dsad-backdrop'
     var video = doc.createElement('video')
-    video.id = 'dsvs-backdrop-video'
+    video.id = 'dsad-backdrop-video'
     video.muted = true
     video.defaultMuted = true
     video.loop = true
@@ -1325,13 +1326,13 @@
     video.setAttribute('muted', '')
     video.setAttribute('aria-hidden', 'true')
     var veil = el('div', null)
-    veil.id = 'dsvs-backdrop-veil'
+    veil.id = 'dsad-backdrop-veil'
 
     layer.appendChild(video)
     layer.appendChild(veil)
     doc.body.insertBefore(layer, doc.body.firstChild)
-    doc.documentElement.setAttribute('data-dsvs', 'on')
-    // 对外只读标记：别的壁纸插件据此避让，不用猜 #dsvs-backdrop 在不在。
+    doc.documentElement.setAttribute('data-dsad', 'on')
+    // 对外只读标记：别的壁纸插件据此避让，不用猜 #dsad-backdrop 在不在。
     doc.documentElement.setAttribute(BACKGROUND_ATTR, 'on')
     // 用**已经合并过运行期配置**的值来算，所以不会先建好再跳一下。
     applyVisuals(liveCfg)
@@ -1414,7 +1415,7 @@
     var mode = typeof themeCfg.mode === 'string' ? themeCfg.mode : 'off'
     if (mode === 'off' || route === '') return
     if (typeof global.fetch !== 'function') return
-    if (doc.getElementById('dsvs-theme-notice') !== null) return
+    if (doc.getElementById('dsad-theme-notice') !== null) return
 
     // 延后一点再问：既让页面先安静下来，也远离宿主的启动握手
     //（0.1.3 的启动崩溃就是因为在启动期就去碰 settings，见 lib/theme.js）。
@@ -1444,12 +1445,12 @@
   function buildThemeNotice(title, bodyText, actions) {
     if (doc.body === null) return null
     var box = el('div', null)
-    box.id = 'dsvs-theme-notice'
+    box.id = 'dsad-theme-notice'
     box.setAttribute('role', 'status')
-    var text = el('div', 'dsvs-theme-text')
-    text.appendChild(el('div', 'dsvs-theme-title', title))
-    text.appendChild(el('div', 'dsvs-theme-body', bodyText))
-    var row = el('div', 'dsvs-theme-actions')
+    var text = el('div', 'dsad-theme-text')
+    text.appendChild(el('div', 'dsad-theme-title', title))
+    text.appendChild(el('div', 'dsad-theme-body', bodyText))
+    var row = el('div', 'dsad-theme-actions')
     for (var index = 0; index < actions.length; index += 1) row.appendChild(actions[index].node)
     box.appendChild(text)
     box.appendChild(row)
@@ -1483,8 +1484,8 @@
   /** mode=ask：问一句，点了才切。 */
   function renderThemeAsk(route, state) {
     var previous = state.askPrevious === 'light' ? '浅色' : '跟随系统'
-    var yes = el('div', 'dsvs-theme-action dsvs-theme-primary', '切到深色')
-    var no = el('div', 'dsvs-theme-action', '保持' + previous)
+    var yes = el('div', 'dsad-theme-action dsad-theme-primary', '切到深色')
+    var no = el('div', 'dsad-theme-action', '保持' + previous)
     var box = buildThemeNotice(
       '深色主题下背景更好看',
       '聊天背景是深色短片，在「' + previous + '」下会被冲得很淡。要切到深色吗？只问一次。',
@@ -1509,8 +1510,8 @@
   /** mode=auto：宿主已经切好了，告诉他 + 给一条后路。 */
   function renderThemeSwitched(route, state) {
     var previous = state.previous === 'light' ? '浅色' : '跟随系统'
-    var revert = el('div', 'dsvs-theme-action dsvs-theme-revert', '恢复' + previous)
-    var keep = el('div', 'dsvs-theme-action dsvs-theme-keep', '保持深色')
+    var revert = el('div', 'dsad-theme-action dsad-theme-revert', '恢复' + previous)
+    var keep = el('div', 'dsad-theme-action dsad-theme-keep', '保持深色')
     var box = buildThemeNotice(
       '已切换到深色主题',
       '聊天背景是深色短片，浅色主题下会被冲得很淡。原来的偏好是「' + previous + '」。',
@@ -1535,7 +1536,7 @@
   /** 一键预设：[surface, veil]，即"面板不透明度 / 视频蒙版"。 */
   var PRESETS = [
     { id: 'native', label: '接近原生', surface: 0.85, veil: 0.5 },
-    { id: 'balanced', label: '均衡', surface: 0.2, veil: 0.14 },
+    { id: 'balanced', label: '均衡', surface: 0.65, veil: 0.14 },
     { id: 'clear', label: '视频最清', surface: 0, veil: 0 },
   ]
 
@@ -1550,11 +1551,11 @@
    */
   function currentKnobs() {
     var bg = isObject(liveCfg.background) ? liveCfg.background : {}
-    var surface = num(bg.surface, 0.2, 0, 1)
+    var surface = num(bg.surface, 0.65, 0, 1)
     var veil = num(bg.veil, 0.14, 0, 0.92)
     return {
       surface: surface,
-      surfaceLight: num(bg.surfaceLight, Math.min(1, surface + 0.4), 0, 1),
+      surfaceLight: num(bg.surfaceLight, 0.6, 0, 1),
       veil: veil,
       veilLight: num(bg.veilLight, veil * 0.7, 0, 0.92),
       // 抬起来的表面：默认 1 = 原生不透明。
@@ -1563,7 +1564,7 @@
   }
 
   /**
-   * 把滑块的值写回宿主（`$DSH_HOME/dsh-video-skin.json`）。
+   * 把滑块的值写回宿主（`$DSH_HOME/dsh-arrow-diagonal.json`）。
    *
    * 失败**完全无害**：本次会话的观感已经立刻生效了，只是下次刷新会回到文件里的值 ——
    * 面板会把"没能存住"这件事说出来，而不是假装成功。
@@ -1652,7 +1653,7 @@
       if (context === null || typeof context.getImageData !== 'function') return null
       context.drawImage(video, 0, 0, 32, 18)
       var pixels = context.getImageData(0, 0, 32, 18).data
-      var veilEl = doc.getElementById('dsvs-backdrop-veil')
+      var veilEl = doc.getElementById('dsad-backdrop-veil')
       if (veilEl === null) return null
       var veil = parseColor(global.getComputedStyle(veilEl).backgroundColor)
       var probe = doc.createElement('div')
@@ -1731,25 +1732,25 @@
   function buildControls(video) {
     var bg = isObject(liveCfg.background) ? liveCfg.background : {}
     if (bg.controls === false) return
-    if (doc.getElementById('dsvs-knobs') !== null) return
+    if (doc.getElementById('dsad-knobs') !== null) return
 
     var knobs = currentKnobs()
 
     var pill = el('div', null)
-    pill.id = 'dsvs-knobs-pill'
+    pill.id = 'dsad-knobs-pill'
     pill.setAttribute('role', 'button')
     pill.setAttribute('tabindex', '0')
     pill.setAttribute('aria-label', '聊天背景透明度')
     pill.setAttribute('title', '聊天背景透明度（Alt+B）')
-    pill.appendChild(el('span', 'dsvs-knobs-glyph', '◨'))
+    pill.appendChild(el('span', 'dsad-knobs-glyph', '◨'))
 
     var panel = el('div', null)
-    panel.id = 'dsvs-knobs'
+    panel.id = 'dsad-knobs'
     panel.setAttribute('data-open', '0')
 
-    var head = el('div', 'dsvs-knobs-head')
-    head.appendChild(el('span', 'dsvs-knobs-title', '聊天背景'))
-    var close = el('div', 'dsvs-knobs-close', '×')
+    var head = el('div', 'dsad-knobs-head')
+    head.appendChild(el('span', 'dsad-knobs-title', '聊天背景'))
+    var close = el('div', 'dsad-knobs-close', '×')
     head.appendChild(close)
     panel.appendChild(head)
 
@@ -1757,9 +1758,9 @@
     // 这里是"我只想要背景、不想要开场动画"和"换成我自己的视频"的唯一入口。
     var mediaSection = buildMediaSection(panel)
 
-    var presets = el('div', 'dsvs-knobs-presets')
+    var presets = el('div', 'dsad-knobs-presets')
     var presetButtons = PRESETS.map(function (preset) {
-      var button = el('div', 'dsvs-knobs-preset', preset.label)
+      var button = el('div', 'dsad-knobs-preset', preset.label)
       button.setAttribute('data-preset', preset.id)
       presets.appendChild(button)
       return { preset: preset, node: button }
@@ -1768,10 +1769,10 @@
 
     /** 造一行"标签 + 滑块 + 读数"。 */
     function makeRow(key, label, max) {
-      var row = el('div', 'dsvs-knobs-row')
-      var head2 = el('div', 'dsvs-knobs-label')
+      var row = el('div', 'dsad-knobs-row')
+      var head2 = el('div', 'dsad-knobs-label')
       head2.appendChild(el('span', null, label))
-      var output = el('span', 'dsvs-knobs-value')
+      var output = el('span', 'dsad-knobs-value')
       head2.appendChild(output)
       row.appendChild(head2)
       var input = doc.createElement('input')
@@ -1779,10 +1780,10 @@
       input.min = '0'
       input.max = String(max)
       input.step = '1'
-      input.className = 'dsvs-knobs-range'
+      input.className = 'dsad-knobs-range'
       input.setAttribute('aria-label', label)
       row.appendChild(input)
-      var note = el('div', 'dsvs-knobs-note')
+      var note = el('div', 'dsad-knobs-note')
       row.appendChild(note)
       panel.appendChild(row)
       return { key: key, input: input, output: output, note: note, max: max }
@@ -1796,12 +1797,12 @@
       makeRow('panel', '面板不透明度', 100),
     ]
 
-    var badge = el('div', 'dsvs-knobs-badge')
+    var badge = el('div', 'dsad-knobs-badge')
     panel.appendChild(badge)
-    var foot = el('div', 'dsvs-knobs-foot')
-    var reset = el('div', 'dsvs-knobs-reset', '恢复默认')
+    var foot = el('div', 'dsad-knobs-foot')
+    var reset = el('div', 'dsad-knobs-reset', '恢复默认')
     foot.appendChild(reset)
-    var status = el('span', 'dsvs-knobs-status', '')
+    var status = el('span', 'dsad-knobs-status', '')
     foot.appendChild(status)
     panel.appendChild(foot)
 
@@ -1809,7 +1810,7 @@
      * 造"素材"区：两个槽位各一行（开关 / 更换… / 默认）。
      *
      * 为什么要上传而不是让用户填路径：普通用户不知道"包内相对路径"是什么；
-     * 上传后宿主把文件落到 `$DSH_HOME/dsh-video-skin-media/`，配置里写绝对路径，
+     * 上传后宿主把文件落到 `$DSH_HOME/dsh-arrow-diagonal-media/`，配置里写绝对路径，
      * 文件名带内容哈希（换素材时 URL 必变，浏览器不会拿旧视频的缓存）。
      * @param {Element} parent 面板节点。
      * @returns {{ render: (payload: unknown) => void } | null} 控制器（关掉控件时是 null）。
@@ -1819,7 +1820,7 @@
       var mediaRoute = typeof mediaCfg.route === 'string' ? mediaCfg.route : ''
       if (mediaRoute === '') return null
       var limitBytes = num(mediaCfg.limitBytes, 96 * 1024 * 1024, 1024, 1024 * 1024 * 1024)
-      var block = el('div', 'dsvs-media')
+      var block = el('div', 'dsad-media')
       /** @type {Record<string, any>} */
       var rows = {}
       var SLOTS = [
@@ -1867,32 +1868,32 @@
 
       for (var index = 0; index < SLOTS.length; index += 1) {
         (function (spec) {
-          var row = el('div', 'dsvs-media-row')
+          var row = el('div', 'dsad-media-row')
           row.setAttribute('data-slot', spec.slot)
-          var top = el('div', 'dsvs-media-top')
-          top.appendChild(el('span', 'dsvs-media-name', spec.label))
+          var top = el('div', 'dsad-media-top')
+          top.appendChild(el('span', 'dsad-media-name', spec.label))
 
-          var actions = el('div', 'dsvs-media-actions')
-          var toggle = el('div', 'dsvs-media-toggle', '开')
+          var actions = el('div', 'dsad-media-actions')
+          var toggle = el('div', 'dsad-media-toggle', '开')
           toggle.setAttribute('role', 'switch')
           toggle.setAttribute('tabindex', '0')
           toggle.setAttribute('aria-checked', 'true')
-          var pick = el('div', 'dsvs-media-btn', '更换…')
-          var reset = el('div', 'dsvs-media-btn dsvs-media-reset', '默认')
+          var pick = el('div', 'dsad-media-btn', '更换…')
+          var reset = el('div', 'dsad-media-btn dsad-media-reset', '默认')
           actions.appendChild(toggle)
           actions.appendChild(pick)
           actions.appendChild(reset)
           top.appendChild(actions)
           row.appendChild(top)
           // 第二行：完整显示素材名（第一行放不下就会被截断，这里给足宽度 + 悬停看全名）。
-          var note = el('div', 'dsvs-media-note', '')
+          var note = el('div', 'dsad-media-note', '')
           row.appendChild(note)
           block.appendChild(row)
 
           var file = doc.createElement('input')
           file.type = 'file'
           file.accept = 'video/mp4,video/webm,video/ogg'
-          file.className = 'dsvs-media-input'
+          file.className = 'dsad-media-input'
           // 挂在行里（虽然 CSS 隐藏），测试和 DOM 结构上它属于这个槽位。
           row.appendChild(file)
 
@@ -1992,17 +1993,17 @@
 
       // ── 背景归属：和别的壁纸插件共存的那个开关 ──
       // 默认「自动让路」：只要 body 上有 data-we-wallpaper 就把局内背景让出去（开机动画照样保留）。
-      var modeRow = el('div', 'dsvs-media-row dsvs-media-mode')
-      var modeTop = el('div', 'dsvs-media-top')
-      modeTop.appendChild(el('span', 'dsvs-media-name', '背景归属'))
-      var modeActions = el('div', 'dsvs-media-actions')
-      var autoBtn = el('div', 'dsvs-media-btn', '自动让路')
-      var ownBtn = el('div', 'dsvs-media-btn', '始终接管')
+      var modeRow = el('div', 'dsad-media-row dsad-media-mode')
+      var modeTop = el('div', 'dsad-media-top')
+      modeTop.appendChild(el('span', 'dsad-media-name', '背景归属'))
+      var modeActions = el('div', 'dsad-media-actions')
+      var autoBtn = el('div', 'dsad-media-btn', '自动让路')
+      var ownBtn = el('div', 'dsad-media-btn', '始终接管')
       modeActions.appendChild(autoBtn)
       modeActions.appendChild(ownBtn)
       modeTop.appendChild(modeActions)
       modeRow.appendChild(modeTop)
-      var modeStatus = el('div', 'dsvs-media-note', '')
+      var modeStatus = el('div', 'dsad-media-note', '')
       modeRow.appendChild(modeStatus)
       block.appendChild(modeRow)
 
@@ -2257,7 +2258,7 @@
       if (panel.getAttribute('data-open') !== '1') return
       var node = event && event.target
       if (node === null || node === undefined || typeof node.closest !== 'function') return
-      if (node.closest('#dsvs-knobs') !== null || node.closest('#dsvs-knobs-pill') !== null) return
+      if (node.closest('#dsad-knobs') !== null || node.closest('#dsad-knobs-pill') !== null) return
       setOpen(false)
     }
     try {
@@ -2303,7 +2304,7 @@
       overlay = startBootSurface()
     } catch (error) {
       api.state.failures.push('boot-fatal')
-      if (global.console && global.console.error) global.console.error('[video-skin] boot overlay', error)
+      if (global.console && global.console.error) global.console.error('[arrow-diagonal] boot overlay', error)
     }
     // 没有开机动画（关掉了 / 没有素材 / 建不出来）时直接上背景。
     if (overlay === null) startBackdrop()

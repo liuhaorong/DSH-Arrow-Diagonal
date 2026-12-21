@@ -1,9 +1,9 @@
 /*
- * dsh-video-skin — 注入到 index.html <head> 的样式（结构化注入行的 kind:'style'）。
+ * dsh-arrow-diagonal — 注入到 index.html <head> 的样式（结构化注入行的 kind:'style'）。
  *
  * 两件事：
- *   ① 开机动画覆盖层（.dsvs-boot*）——自己带全部样式，不依赖任何主题变量；
- *   ② 聊天背景（#dsvs-backdrop + 界面表面半透明化）。
+ *   ① 开机动画覆盖层（.dsad-boot*）——自己带全部样式，不依赖任何主题变量；
+ *   ② 聊天背景（#dsad-backdrop + 界面表面半透明化）。
  *
  * 为什么表面半透明化改的是 `--dsw-alias-*` 而不是给某个容器加样式：
  * 内核主题（dsh-client-ui-theme）把整套色板定义在 `body` / `body[data-ds-dark-theme]`
@@ -19,7 +19,7 @@
 
 /* ─────────────────────────── ① 开机动画覆盖层 ─────────────────────────── */
 
-.dsvs-boot {
+.dsad-boot {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
@@ -32,25 +32,25 @@
   -webkit-user-select: none;
   user-select: none;
   opacity: 1;
-  /* 淡出时长由 JS 写进 --dsvs-boot-fade（片尾交叉溶解用的是"真实剩余时间"，
+  /* 淡出时长由 JS 写进 --dsad-boot-fade（片尾交叉溶解用的是"真实剩余时间"，
      不能是一个固定值）。这里只给兜底默认。 */
-  transition: opacity var(--dsvs-boot-fade, 1500ms) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity var(--dsad-boot-fade, 1500ms) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.dsvs-boot[data-rift] { background: transparent; }
-.dsvs-boot[data-rift] .dsvs-boot-video,
-.dsvs-boot[data-rift] .dsvs-boot-veil { opacity: 0; transition: none; }
-.dsvs-boot[data-rift] .dsvs-boot-ui,
-.dsvs-boot[data-rift] .dsvs-boot-skip,
-.dsvs-boot[data-rift] .dsvs-boot-sound { opacity: 0; transition: opacity 240ms; }
-.dsvs-rift { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dsad-boot[data-rift] { background: transparent; }
+.dsad-boot[data-rift] .dsad-boot-video,
+.dsad-boot[data-rift] .dsad-boot-veil { opacity: 0; transition: none; }
+.dsad-boot[data-rift] .dsad-boot-ui,
+.dsad-boot[data-rift] .dsad-boot-skip,
+.dsad-boot[data-rift] .dsad-boot-sound { opacity: 0; transition: opacity 240ms; }
+.dsad-rift { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-.dsvs-boot[data-state="leaving"] {
+.dsad-boot[data-state="leaving"] {
   opacity: 0;
   pointer-events: none;
 }
 
-.dsvs-boot-video {
+.dsad-boot-video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -61,18 +61,18 @@
   background: transparent;
 }
 
-.dsvs-boot-video[data-shown="1"] {
+.dsad-boot-video[data-shown="1"] {
   opacity: 1;
 }
 
-.dsvs-boot-veil {
+.dsad-boot-veil {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(ellipse 92% 86% at 50% 50%, transparent 58%, rgba(3, 7, 13, 0.55) 100%);
 }
 
-.dsvs-boot-ui {
+.dsad-boot-ui {
   position: absolute;
   left: 0;
   right: 0;
@@ -86,7 +86,7 @@
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 
-.dsvs-boot-bar {
+.dsad-boot-bar {
   width: min(340px, 54vw);
   height: 2px;
   border-radius: 2px;
@@ -94,7 +94,7 @@
   background: rgba(232, 238, 246, 0.2);
 }
 
-.dsvs-boot-fill {
+.dsad-boot-fill {
   height: 100%;
   width: 0%;
   border-radius: 2px;
@@ -103,7 +103,7 @@
   transition: width 380ms ease;
 }
 
-.dsvs-boot-hint {
+.dsad-boot-hint {
   font-size: 12px;
   letter-spacing: 0.1em;
   color: #9db8d4;
@@ -112,7 +112,7 @@
 
 /* 「点击画面跳过」——用户要求必须显式提醒，所以它是一个一直在、并且有呼吸感的胶囊按钮，
    而不是一行容易错过的浅色小字。 */
-.dsvs-boot-skip {
+.dsad-boot-skip {
   position: absolute;
   right: 26px;
   bottom: 26px;
@@ -129,7 +129,7 @@
   border: 1px solid rgba(198, 220, 246, 0.3);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  animation: dsvs-skip-pulse 2.6s ease-in-out infinite;
+  animation: dsad-skip-pulse 2.6s ease-in-out infinite;
   transition: opacity 400ms ease;
   pointer-events: none;
 }
@@ -137,7 +137,7 @@
 /* 声音开关：**独立命中区**。只在浏览器拦下未静音自动播放时出现，
    点它只开声音、不跳过（所以它必须 pointer-events:auto，且覆盖层的 capture 阶段
    点击处理要按事件目标把它排除掉）。放在左下角，和右下角的跳过胶囊分开。 */
-.dsvs-boot-sound {
+.dsad-boot-sound {
   position: absolute;
   left: 26px;
   bottom: 26px;
@@ -159,47 +159,47 @@
   transition: opacity 400ms ease, background 200ms ease;
 }
 
-.dsvs-boot-sound[data-visible="1"] {
+.dsad-boot-sound[data-visible="1"] {
   display: inline-flex;
 }
 
-.dsvs-boot-sound:hover {
+.dsad-boot-sound:hover {
   background: rgba(58, 40, 16, 0.78);
 }
 
-.dsvs-boot-sound-glyph {
+.dsad-boot-sound-glyph {
   font-size: 12px;
 }
 
-.dsvs-boot[data-state="leaving"] .dsvs-boot-sound {
+.dsad-boot[data-state="leaving"] .dsad-boot-sound {
   opacity: 0;
   pointer-events: none;
 }
 
-.dsvs-boot-skip-glyph {
+.dsad-boot-skip-glyph {
   font-size: 11px;
   opacity: 0.85;}
 
-.dsvs-boot[data-state="leaving"] .dsvs-boot-skip {
+.dsad-boot[data-state="leaving"] .dsad-boot-skip {
   opacity: 0;
 }
 
 /* 内核启动失败 / 启动超时：提示行转琥珀色，避免用户在装饰性画面上等着一个永远不会来的界面。 */
-.dsvs-boot[data-attention="1"] .dsvs-boot-hint {
+.dsad-boot[data-attention="1"] .dsad-boot-hint {
   color: #ffd79a;
   letter-spacing: 0.02em;
 }
 
-.dsvs-boot[data-attention="1"] .dsvs-boot-fill {
+.dsad-boot[data-attention="1"] .dsad-boot-fill {
   background: linear-gradient(90deg, #d99a4f, #ffd79a);
 }
 
-.dsvs-boot[data-attention="1"] .dsvs-boot-skip {
+.dsad-boot[data-attention="1"] .dsad-boot-skip {
   border-color: rgba(255, 215, 154, 0.55);
   color: #ffe6bd;
 }
 
-@keyframes dsvs-skip-pulse {
+@keyframes dsad-skip-pulse {
   0%,
   100% {
     transform: translateY(0);
@@ -212,7 +212,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dsvs-boot-skip {
+  .dsad-boot-skip {
     animation: none;
   }
 }
@@ -220,16 +220,16 @@
 /* ─────────────────────────── ② 聊天背景 ─────────────────────────── */
 
 /* html 的画布色：视频还没解码出来时不要闪白/闪黑。`:has()` 让它在主题切换时自动跟随。 */
-html[data-dsvs="on"]:has(body[data-ds-dark-theme]) {
+html[data-dsad="on"]:has(body[data-ds-dark-theme]) {
   background-color: #0e1116 !important;
 }
 
-html[data-dsvs="on"]:not(:has(body[data-ds-dark-theme])) {
+html[data-dsad="on"]:not(:has(body[data-ds-dark-theme])) {
   background-color: #eef1f5 !important;
 }
 
-html[data-dsvs="on"],
-html[data-dsvs="on"] body {
+html[data-dsad="on"],
+html[data-dsad="on"] body {
   /* 主题把不透明底色画在 body 上（`background-color: var(--dsw-alias-bg-base)`），
      不透明的话视频永远被盖住。 */
   background-color: transparent !important;
@@ -237,7 +237,7 @@ html[data-dsvs="on"] body {
 
 /* 背景层：z-index:-1 让它落在所有在流内容之下（包括直接挂在 body 上的 portal），
    所以不需要给应用任何东西加 z-index，也不会挡住任何交互。 */
-#dsvs-backdrop {
+#dsad-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -246,11 +246,11 @@ html[data-dsvs="on"] body {
   background: #0e1116;
 }
 
-body:not([data-ds-dark-theme]) #dsvs-backdrop {
+body:not([data-ds-dark-theme]) #dsad-backdrop {
   background: #eef1f5;
 }
 
-#dsvs-backdrop-video {
+#dsad-backdrop-video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -262,20 +262,20 @@ body:not([data-ds-dark-theme]) #dsvs-backdrop {
   transition: opacity 900ms ease;
 }
 
-#dsvs-backdrop-video[data-shown="1"] {
+#dsad-backdrop-video[data-shown="1"] {
   opacity: 1;
 }
 
-#dsvs-backdrop-veil {
+#dsad-backdrop-veil {
   position: absolute;
   inset: 0;
   /* 视频上的蒙版：亮主题压白、暗主题压黑，两边的目的都是把画面的平均亮度拉向
-     文字色所在的那一端。透明度由 --dsvs-l-veil / --dsvs-veil 控制。 */
-  background: rgba(255, 255, 255, var(--dsvs-l-veil, 0.1));
+     文字色所在的那一端。透明度由 --dsad-l-veil / --dsad-veil 控制。 */
+  background: rgba(255, 255, 255, var(--dsad-l-veil, 0.1));
 }
 
-body[data-ds-dark-theme] #dsvs-backdrop-veil {
-  background: rgba(0, 0, 0, var(--dsvs-veil, 0.14));
+body[data-ds-dark-theme] #dsad-backdrop-veil {
+  background: rgba(0, 0, 0, var(--dsad-veil, 0.14));
 }
 
 /* 表面半透明化 —— **只动"画布"和"侧栏"，不动"浮起来的表面"**。
@@ -294,37 +294,37 @@ body[data-ds-dark-theme] #dsvs-backdrop-veil {
  * 每一层的不透明度都是 JS 先算好再写成独立变量，不在 `rgba()` 里写 `calc(var(...) + .14)`：
  * 自定义属性是 token 流，`calc()` 会被原样替换进颜色函数，能不能解析取决于实现；
  * 算好再写就没有这层不确定性，而且值本身可以直接被断言。 */
-html[data-dsvs="on"] body {
-  --dsw-alias-bg-base: rgba(255, 255, 255, var(--dsvs-l-surface, 0.6)) !important;
-  --dsw-specific-sidebar-fill: rgba(249, 250, 251, var(--dsvs-l-sidebar, 0.66)) !important;
+html[data-dsad="on"] body {
+  --dsw-alias-bg-base: rgba(255, 255, 255, var(--dsad-l-surface, 0.6)) !important;
+  --dsw-specific-sidebar-fill: rgba(249, 250, 251, var(--dsad-l-sidebar, 0.66)) !important;
 }
 
-html[data-dsvs="on"] body[data-ds-dark-theme] {
-  --dsw-alias-bg-base: rgba(21, 21, 23, var(--dsvs-surface, 0.2)) !important;
-  --dsw-specific-sidebar-fill: rgba(27, 27, 28, var(--dsvs-sidebar, 0.26)) !important;
+html[data-dsad="on"] body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: rgba(21, 21, 23, var(--dsad-surface, 0.2)) !important;
+  --dsw-specific-sidebar-fill: rgba(27, 27, 28, var(--dsad-sidebar, 0.26)) !important;
 }
 
 /* 抬起来的表面（对话框/弹层/菜单/卡片/设置页）的可选半透明。
  *
- * **默认不生效**：只有 `data-dsvs-panel` 挂上（滑块从 100% 往下拖）时才覆盖这三层。
+ * **默认不生效**：只有 `data-dsad-panel` 挂上（滑块从 100% 往下拖）时才覆盖这三层。
  * 不挂属性时保留内核原生色 —— 那是最准的，也是"设置页看不清"修好之后的行为。
  *
  * 想玩磨砂玻璃的人自己往下调，但要清楚代价：弹层背后正在滚动的内容会透进来。 */
-html[data-dsvs="on"][data-dsvs-panel] body {
-  --dsw-alias-bg-layer-1: rgba(255, 255, 255, var(--dsvs-panel-1, 1)) !important;
-  --dsw-alias-bg-layer-2: rgba(255, 255, 255, var(--dsvs-panel-2, 1)) !important;
-  --dsw-alias-bg-layer-3: rgba(255, 255, 255, var(--dsvs-panel-3, 1)) !important;
+html[data-dsad="on"][data-dsad-panel] body {
+  --dsw-alias-bg-layer-1: rgba(255, 255, 255, var(--dsad-panel-1, 1)) !important;
+  --dsw-alias-bg-layer-2: rgba(255, 255, 255, var(--dsad-panel-2, 1)) !important;
+  --dsw-alias-bg-layer-3: rgba(255, 255, 255, var(--dsad-panel-3, 1)) !important;
 }
 
-html[data-dsvs="on"][data-dsvs-panel] body[data-ds-dark-theme] {
-  --dsw-alias-bg-layer-1: rgba(35, 35, 36, var(--dsvs-panel-1, 1)) !important;
-  --dsw-alias-bg-layer-2: rgba(41, 41, 41, var(--dsvs-panel-2, 1)) !important;
-  --dsw-alias-bg-layer-3: rgba(47, 47, 49, var(--dsvs-panel-3, 1)) !important;
+html[data-dsad="on"][data-dsad-panel] body[data-ds-dark-theme] {
+  --dsw-alias-bg-layer-1: rgba(35, 35, 36, var(--dsad-panel-1, 1)) !important;
+  --dsw-alias-bg-layer-2: rgba(41, 41, 41, var(--dsad-panel-2, 1)) !important;
+  --dsw-alias-bg-layer-3: rgba(47, 47, 49, var(--dsad-panel-3, 1)) !important;
 }
 
 /* reduced-motion 下不播背景视频（只剩蒙版+半透明表面，观感仍然成立）。 */
 @media (prefers-reduced-motion: reduce) {
-  #dsvs-backdrop-video {
+  #dsad-backdrop-video {
     display: none;
   }
 }
@@ -332,7 +332,7 @@ html[data-dsvs="on"][data-dsvs-panel] body[data-ds-dark-theme] {
 /* ─────────────────── ③ 透明度调节（右下角圆钮 + 滑块面板） ─────────────────── */
 
 /* 圆钮平时半透明，鼠标靠近才变实 —— 它是一个"需要时找得到、平时不碍事"的入口。 */
-#dsvs-knobs-pill {
+#dsad-knobs-pill {
   position: fixed;
   right: 16px;
   bottom: 16px;
@@ -358,21 +358,21 @@ html[data-dsvs="on"][data-dsvs-panel] body[data-ds-dark-theme] {
   user-select: none;
 }
 
-#dsvs-knobs-pill:hover,
-#dsvs-knobs-pill:focus-visible,
-#dsvs-knobs-pill[data-active="1"] {
+#dsad-knobs-pill:hover,
+#dsad-knobs-pill:focus-visible,
+#dsad-knobs-pill[data-active="1"] {
   opacity: 1;
   background: rgba(18, 30, 48, 0.82);
   transform: scale(1.06);
 }
 
-body:not([data-ds-dark-theme]) #dsvs-knobs-pill {
+body:not([data-ds-dark-theme]) #dsad-knobs-pill {
   color: #2a3442;
   background: rgba(255, 255, 255, 0.66);
   border-color: rgba(20, 30, 45, 0.18);
 }
 
-#dsvs-knobs {
+#dsad-knobs {
   max-height: min(78vh, 640px);
   overflow-y: auto;
   position: fixed;
@@ -398,29 +398,29 @@ body:not([data-ds-dark-theme]) #dsvs-knobs-pill {
   user-select: none;
 }
 
-#dsvs-knobs[data-open="1"] {
+#dsad-knobs[data-open="1"] {
   display: flex;
 }
 
-body:not([data-ds-dark-theme]) #dsvs-knobs {
+body:not([data-ds-dark-theme]) #dsad-knobs {
   color: #1e2734;
   background: rgba(252, 253, 255, 0.96);
   border-color: rgba(20, 30, 45, 0.14);
   box-shadow: 0 18px 48px rgba(20, 32, 48, 0.22);
 }
 
-.dsvs-knobs-head {
+.dsad-knobs-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.dsvs-knobs-title {
+.dsad-knobs-title {
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
-.dsvs-knobs-close {
+.dsad-knobs-close {
   cursor: pointer;
   opacity: 0.6;
   font-size: 16px;
@@ -428,16 +428,16 @@ body:not([data-ds-dark-theme]) #dsvs-knobs {
   padding: 0 2px;
 }
 
-.dsvs-knobs-close:hover {
+.dsad-knobs-close:hover {
   opacity: 1;
 }
 
-.dsvs-knobs-presets {
+.dsad-knobs-presets {
   display: flex;
   gap: 6px;
 }
 
-.dsvs-knobs-preset {
+.dsad-knobs-preset {
   flex: 1;
   text-align: center;
   padding: 5px 0;
@@ -450,39 +450,39 @@ body:not([data-ds-dark-theme]) #dsvs-knobs {
   transition: background 160ms ease, border-color 160ms ease;
 }
 
-body:not([data-ds-dark-theme]) .dsvs-knobs-preset {
+body:not([data-ds-dark-theme]) .dsad-knobs-preset {
   background: rgba(20, 30, 45, 0.05);
   border-color: rgba(20, 30, 45, 0.1);
 }
 
-.dsvs-knobs-preset:hover {
+.dsad-knobs-preset:hover {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.dsvs-knobs-preset[data-active="1"] {
+.dsad-knobs-preset[data-active="1"] {
   background: rgba(90, 160, 230, 0.3);
   border-color: rgba(140, 200, 255, 0.6);
 }
 
-.dsvs-knobs-row {
+.dsad-knobs-row {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.dsvs-knobs-label {
+.dsad-knobs-label {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   opacity: 0.9;
 }
 
-.dsvs-knobs-value {
+.dsad-knobs-value {
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
 
-.dsvs-knobs-range {
+.dsad-knobs-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -494,11 +494,11 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-preset {
   cursor: pointer;
 }
 
-body:not([data-ds-dark-theme]) .dsvs-knobs-range {
+body:not([data-ds-dark-theme]) .dsad-knobs-range {
   background: rgba(20, 30, 45, 0.16);
 }
 
-.dsvs-knobs-range::-webkit-slider-thumb {
+.dsad-knobs-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 13px;
@@ -510,13 +510,13 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-range {
   cursor: pointer;
 }
 
-.dsvs-knobs-note {
+.dsad-knobs-note {
   font-size: 11px;
   opacity: 0.55;
   font-variant-numeric: tabular-nums;
 }
 
-.dsvs-knobs-badge {
+.dsad-knobs-badge {
   padding: 6px 8px;
   border-radius: 8px;
   font-size: 11.5px;
@@ -525,28 +525,28 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-range {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-knobs-badge {
+body:not([data-ds-dark-theme]) .dsad-knobs-badge {
   background: rgba(20, 30, 45, 0.05);
   border-color: rgba(20, 30, 45, 0.1);
 }
 
 /* 徽章的颜色就是"还能不能读"的结论：绿=很充裕、蓝=够用、琥珀=偏低。 */
-.dsvs-knobs-badge[data-level="great"] {
+.dsad-knobs-badge[data-level="great"] {
   color: #8ce0a8;
   border-color: rgba(140, 224, 168, 0.45);
 }
 
-.dsvs-knobs-badge[data-level="ok"] {
+.dsad-knobs-badge[data-level="ok"] {
   color: #9ecbff;
   border-color: rgba(158, 203, 255, 0.45);
 }
 
-.dsvs-knobs-badge[data-level="low"] {
+.dsad-knobs-badge[data-level="low"] {
   color: #ffd79a;
   border-color: rgba(255, 215, 154, 0.55);
 }
 
-.dsvs-knobs-foot {
+.dsad-knobs-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -554,7 +554,7 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-badge {
   font-size: 11.5px;
 }
 
-.dsvs-knobs-reset {
+.dsad-knobs-reset {
   cursor: pointer;
   padding: 4px 10px;
   border-radius: 8px;
@@ -563,16 +563,16 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-badge {
   white-space: nowrap;
 }
 
-.dsvs-knobs-reset:hover {
+.dsad-knobs-reset:hover {
   background: rgba(255, 255, 255, 0.14);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-knobs-reset {
+body:not([data-ds-dark-theme]) .dsad-knobs-reset {
   background: rgba(20, 30, 45, 0.05);
   border-color: rgba(20, 30, 45, 0.1);
 }
 
-.dsvs-knobs-status {
+.dsad-knobs-status {
   opacity: 0.7;
   text-align: right;
 }
@@ -581,7 +581,7 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-reset {
  *
  * 宿主把浅色用户切到深色之后弹一次，带「恢复浅色」。放在左下角是因为右下角
  * 已经有透明度圆钮，两个控件不抢位置。层级在圆钮之上、模态之下（和圆钮同一个规矩）。 */
-#dsvs-theme-notice {
+#dsad-theme-notice {
   position: fixed;
   left: 16px;
   bottom: 16px;
@@ -605,17 +605,17 @@ body:not([data-ds-dark-theme]) .dsvs-knobs-reset {
   pointer-events: auto;
   -webkit-user-select: none;
   user-select: none;
-  animation: dsvs-notice-in 260ms ease;
+  animation: dsad-notice-in 260ms ease;
 }
 
-body:not([data-ds-dark-theme]) #dsvs-theme-notice {
+body:not([data-ds-dark-theme]) #dsad-theme-notice {
   color: #1e2734;
   background: rgba(252, 253, 255, 0.97);
   border-color: rgba(20, 30, 45, 0.14);
   box-shadow: 0 18px 48px rgba(20, 32, 48, 0.22);
 }
 
-@keyframes dsvs-notice-in {
+@keyframes dsad-notice-in {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -626,22 +626,22 @@ body:not([data-ds-dark-theme]) #dsvs-theme-notice {
   }
 }
 
-.dsvs-theme-title {
+.dsad-theme-title {
   font-weight: 600;
   margin-bottom: 2px;
 }
 
-.dsvs-theme-body {
+.dsad-theme-body {
   opacity: 0.82;
 }
 
-.dsvs-theme-actions {
+.dsad-theme-actions {
   display: flex;
   gap: 8px;
   justify-content: flex-end;
 }
 
-.dsvs-theme-action {
+.dsad-theme-action {
   cursor: pointer;
   padding: 5px 12px;
   border-radius: 8px;
@@ -650,41 +650,41 @@ body:not([data-ds-dark-theme]) #dsvs-theme-notice {
   background: rgba(255, 255, 255, 0.07);
 }
 
-.dsvs-theme-action:hover {
+.dsad-theme-action:hover {
   background: rgba(255, 255, 255, 0.15);
 }
 
-.dsvs-theme-keep,
-.dsvs-theme-primary {
+.dsad-theme-keep,
+.dsad-theme-primary {
   font-weight: 600;
   color: #cfe4ff;
   border-color: rgba(158, 203, 255, 0.4);
   background: rgba(64, 110, 170, 0.28);
 }
 
-.dsvs-theme-keep:hover,
-.dsvs-theme-primary:hover {
+.dsad-theme-keep:hover,
+.dsad-theme-primary:hover {
   background: rgba(64, 110, 170, 0.42);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-theme-action {
+body:not([data-ds-dark-theme]) .dsad-theme-action {
   border-color: rgba(20, 30, 45, 0.12);
   background: rgba(20, 30, 45, 0.05);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-theme-action:hover {
+body:not([data-ds-dark-theme]) .dsad-theme-action:hover {
   background: rgba(20, 30, 45, 0.1);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-theme-keep,
-body:not([data-ds-dark-theme]) .dsvs-theme-primary {
+body:not([data-ds-dark-theme]) .dsad-theme-keep,
+body:not([data-ds-dark-theme]) .dsad-theme-primary {
   color: #1b4f8a;
   border-color: rgba(27, 79, 138, 0.35);
   background: rgba(27, 79, 138, 0.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #dsvs-theme-notice {
+  #dsad-theme-notice {
     animation: none;
   }
 }
@@ -692,8 +692,8 @@ body:not([data-ds-dark-theme]) .dsvs-theme-primary {
 /* ─────────────── ⑤ 素材区（面板里换/关掉开机动画与聊天背景） ───────────────
  *
  * 放在面板顶部：这两行决定"有没有东西可调"，比滑块更先被看到。
- * 面板里内容变多了，所以这里也给面板加了最大高度 + 滚动（见文件开头的 #dsvs-knobs 规则补充）。 */
-.dsvs-media {
+ * 面板里内容变多了，所以这里也给面板加了最大高度 + 滚动（见文件开头的 #dsad-knobs 规则补充）。 */
+.dsad-media {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -702,35 +702,35 @@ body:not([data-ds-dark-theme]) .dsvs-theme-primary {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-media {
+body:not([data-ds-dark-theme]) .dsad-media {
   border-bottom-color: rgba(20, 30, 45, 0.1);
 }
 
-.dsvs-media-row {
+.dsad-media-row {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.dsvs-media-row[data-busy="1"] {
+.dsad-media-row[data-busy="1"] {
   opacity: 0.6;
 }
 
-.dsvs-media-top {
+.dsad-media-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.dsvs-media-name {
+.dsad-media-name {
   flex: 0 0 auto;
   font-weight: 600;
   font-size: 12px;
 }
 
 /* 素材名 / 归属状态：独占一行、允许换行，不再被挤成一个 "backgro…" */
-.dsvs-media-note {
+.dsad-media-note {
   font-size: 11px;
   line-height: 1.4;
   opacity: 0.68;
@@ -738,7 +738,7 @@ body:not([data-ds-dark-theme]) .dsvs-media {
   margin-top: 1px;
 }
 
-.dsvs-media-actions {
+.dsad-media-actions {
   flex: 0 0 auto;
   margin-left: auto;
   display: flex;
@@ -746,7 +746,7 @@ body:not([data-ds-dark-theme]) .dsvs-media {
   gap: 5px;
 }
 
-.dsvs-media-toggle {
+.dsad-media-toggle {
   cursor: pointer;
   min-width: 34px;
   padding: 3px 8px;
@@ -758,14 +758,14 @@ body:not([data-ds-dark-theme]) .dsvs-media {
   color: #dbeafe;
 }
 
-.dsvs-media-toggle[aria-checked="false"] {
+.dsad-media-toggle[aria-checked="false"] {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.14);
   color: inherit;
   opacity: 0.75;
 }
 
-.dsvs-media-btn {
+.dsad-media-btn {
   cursor: pointer;
   padding: 3px 8px;
   border-radius: 7px;
@@ -775,49 +775,49 @@ body:not([data-ds-dark-theme]) .dsvs-media {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.dsvs-media-btn:hover,
-.dsvs-media-toggle:hover {
+.dsad-media-btn:hover,
+.dsad-media-toggle:hover {
   background: rgba(255, 255, 255, 0.16);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-media-btn {
+body:not([data-ds-dark-theme]) .dsad-media-btn {
   background: rgba(20, 30, 45, 0.05);
   border-color: rgba(20, 30, 45, 0.1);
 }
 
-body:not([data-ds-dark-theme]) .dsvs-media-toggle {
+body:not([data-ds-dark-theme]) .dsad-media-toggle {
   background: rgba(27, 79, 138, 0.14);
   border-color: rgba(27, 79, 138, 0.4);
   color: #1b4f8a;
 }
 
 /* 文件选择框只是为了点按钮时能弹系统对话框，不参与布局。 */
-.dsvs-media-input {
+.dsad-media-input {
   display: none;
 }
 
 /* 背景关掉时，上面那三行滑块没有意义 —— 灰掉，别让人误以为能调。 */
-#dsvs-knobs[data-media-off="1"] .dsvs-knobs-row,
-#dsvs-knobs[data-media-off="1"] .dsvs-knobs-presets {
+#dsad-knobs[data-media-off="1"] .dsad-knobs-row,
+#dsad-knobs[data-media-off="1"] .dsad-knobs-presets {
   opacity: 0.4;
   pointer-events: none;
 }
 
 /* 背景归属（和 dsh-wallpaper-engine 共存的那个开关）：
    两个小按钮表示 auto / own，data-active 高亮当前值。 */
-.dsvs-media-mode .dsvs-media-btn[data-active="1"] {
+.dsad-media-mode .dsad-media-btn[data-active="1"] {
   background: rgba(96, 165, 250, 0.3);
   border-color: rgba(147, 197, 253, 0.55);
   color: #e8f2ff;
 }
 
-body:not([data-ds-dark-theme]) .dsvs-media-mode .dsvs-media-btn[data-active="1"] {
+body:not([data-ds-dark-theme]) .dsad-media-mode .dsad-media-btn[data-active="1"] {
   background: rgba(27, 79, 138, 0.16);
   border-color: rgba(27, 79, 138, 0.45);
   color: #1b4f8a;
 }
 
 /* 让路的行整体降一点存在感，但仍然可点（用户能改回来）。 */
-.dsvs-media-row[data-yielded="1"] .dsvs-media-note {
+.dsad-media-row[data-yielded="1"] .dsad-media-note {
   opacity: 0.85;
 }

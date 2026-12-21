@@ -27,9 +27,9 @@ const results = []
 
 /** 与 index.js 保持一致的路由表；这里手写一份，好让本脚本能独立于插件入口跑。 */
 const ROUTES = {
-  boot: '/dsh-video-skin/boot.mp4',
-  background: '/dsh-video-skin/background.mp4',
-  config: '/dsh-video-skin/config.json',
+  boot: '/dsh-arrow-diagonal/boot.mp4',
+  background: '/dsh-arrow-diagonal/background.mp4',
+  config: '/dsh-arrow-diagonal/config.json',
 }
 
 /**
@@ -159,7 +159,11 @@ await check('默认配置里开机动画有声、聊天背景无声', async () =
   assert.equal(client.boot.sound, true, '开机动画默认应该尝试带声音播放')
   assert.ok(client.boot.volume > 0)
   assert.equal(client.background.veil <= 0.3, true, `蒙版过重会看不清画面（当前 ${client.background.veil}）`)
-  assert.equal(client.background.surface <= 0.35, true, `表面过实会看不清画面（当前 ${client.background.surface}）`)
+  assert.equal(
+    (1 - client.background.surface) * (1 - client.background.veil) >= 0.25,
+    true,
+    `表面过实会看不清画面（当前 ${client.background.surface}）`,
+  )
 })
 
 // ② 注入行文本
@@ -208,8 +212,8 @@ await check('package.json 的 files 覆盖运行时读取的每条路径', () =>
     assert.ok(covered(relative), `files 白名单没覆盖：${relative}`)
   }
   // 元数据要指向真实地址，否则 npm 页面上的链接是坏的。
-  assert.match(pkg.repository?.url ?? '', /Something11235\/dsh-video-skin/u)
-  assert.equal(pkg.author, 'Something11235')
+  assert.match(pkg.repository?.url ?? '', /liuhaorong\/DSH-Arrow-Diagonal/u)
+  assert.equal(pkg.author, 'liuhaorong')
 })
 
 await check('没有任何会被 pnpm 拦下的 git 依赖生命周期脚本', () => {

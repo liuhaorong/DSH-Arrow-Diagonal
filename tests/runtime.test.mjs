@@ -25,10 +25,10 @@ const RUNTIME = fs.readFileSync(path.join(here, '..', 'runtime', 'skin.js'), 'ut
 function config(patch = {}) {
   const base = {
     version: 'test',
-    config: '/dsh-video-skin/config.json',
+    config: '/dsh-arrow-diagonal/config.json',
     boot: {
       enabled: true,
-      src: '/dsh-video-skin/boot.mp4',
+      src: '/dsh-arrow-diagonal/boot.mp4',
       fadeMs: 1000,
       // 默认 `end`：片子放完再淡。要测片尾交叉溶解的用例自己改成 'tail'。
       exitMode: 'end',
@@ -45,7 +45,7 @@ function config(patch = {}) {
     },
     background: {
       enabled: true,
-      src: '/dsh-video-skin/background.mp4',
+      src: '/dsh-arrow-diagonal/background.mp4',
       veil: 0.14,
       surface: 0.2,
       delayMs: 1200,
@@ -60,11 +60,11 @@ function config(patch = {}) {
   }
 }
 
-const overlay = (h) => h.body.querySelector('.dsvs-boot')
-const backdrop = (h) => h.body.querySelector('#dsvs-backdrop')
-const bootVideo = (h) => h.body.querySelector('.dsvs-boot-video')
-const backdropVideo = (h) => h.body.querySelector('#dsvs-backdrop-video')
-const soundButton = (h) => h.body.querySelector('.dsvs-boot-sound')
+const overlay = (h) => h.body.querySelector('.dsad-boot')
+const backdrop = (h) => h.body.querySelector('#dsad-backdrop')
+const bootVideo = (h) => h.body.querySelector('.dsad-boot-video')
+const backdropVideo = (h) => h.body.querySelector('#dsad-backdrop-video')
+const soundButton = (h) => h.body.querySelector('.dsad-boot-sound')
 
 /**
  * 把微任务队列排空。
@@ -148,13 +148,13 @@ test('覆盖层同步占住视口，视频无声、不循环，并且带「点�
   assert.equal(el.getAttribute('data-state'), 'idle')
   assert.equal(el.getAttribute('role'), 'dialog')
 
-  const skip = el.querySelector('.dsvs-boot-skip')
+  const skip = el.querySelector('.dsad-boot-skip')
   assert.ok(skip, '必须有常驻的跳过提醒')
   assert.match(skip.textContent, /点击画面跳过/u)
 
   const video = bootVideo(h)
   assert.ok(video)
-  assert.equal(video.src, '/dsh-video-skin/boot.mp4')
+  assert.equal(video.src, '/dsh-arrow-diagonal/boot.mp4')
   assert.equal(video.loop, false, '不循环——片尾才是交接信号')
   assert.equal(video.playCalls, 1)
 })
@@ -188,7 +188,7 @@ test('未静音被浏览器拒绝：自动退回静音继续播，并亮出**独
   assert.equal(video.mutedAtPlay[0], false, '第一次尝试仍然是未静音的')
   assert.equal(video.mutedAtPlay[1], true, '第二次是静音重试')
   assert.equal(soundButton(h).getAttribute('data-visible'), '1', '亮出独立的声音开关')
-  assert.match(overlay(h).querySelector('.dsvs-boot-hint').textContent, /声音/u)
+  assert.match(overlay(h).querySelector('.dsad-boot-hint').textContent, /声音/u)
 })
 
 test('未静音 play() 既不 resolve 也不 reject：有超时窗口，到点退回静音', () => {
@@ -260,7 +260,7 @@ test('默认 end 模式：片子放完才淡，界面早就绪也绝不提前截
   h.clock.advance(32)
   const el = overlay(h)
   assert.equal(el.getAttribute('data-state'), 'leaving', '放完了才开始淡')
-  assert.equal(el.style.getPropertyValue('--dsvs-boot-fade'), '1000ms', '用固定的 fadeMs')
+  assert.equal(el.style.getPropertyValue('--dsad-boot-fade'), '1000ms', '用固定的 fadeMs')
 
   h.clock.advance(1200)
   assert.equal(overlay(h), null, '淡出后不能留下任何盖住界面的节点')
@@ -309,7 +309,7 @@ test('tail 模式：窗口内开始交叉溶解，且淡出时长是固定的 fa
   // **这一条就是用户报的 bug 的守卫**：早先这里写的是 "200ms"（真实剩余时间），
   // 于是界面就绪得晚时，那次退场短到看起来就是硬切。
   assert.equal(
-    el.style.getPropertyValue('--dsvs-boot-fade'),
+    el.style.getPropertyValue('--dsad-boot-fade'),
     '1000ms',
     '淡出时长必须是配置里的固定值，不能缩成"当时还剩多少"',
   )
@@ -336,7 +336,7 @@ test('片子短于 2×fadeMs 时不做尾部溶解，改成放完再淡', () => 
   h.clock.advance(32)
   const el = overlay(h)
   assert.equal(el.getAttribute('data-state'), 'leaving')
-  assert.equal(el.style.getPropertyValue('--dsvs-boot-fade'), '1000ms')
+  assert.equal(el.style.getPropertyValue('--dsad-boot-fade'), '1000ms')
 })
 
 test('点击画面立刻跳过，用 skipFadeMs 而不是 fadeMs', () => {
@@ -345,7 +345,7 @@ test('点击画面立刻跳过，用 skipFadeMs 而不是 fadeMs', () => {
   const el = overlay(h)
   el.dispatchEvent({ type: 'pointerdown' })
   assert.equal(el.getAttribute('data-state'), 'leaving')
-  assert.equal(el.style.getPropertyValue('--dsvs-boot-fade'), '320ms')
+  assert.equal(el.style.getPropertyValue('--dsad-boot-fade'), '320ms')
   h.clock.advance(600)
   assert.equal(overlay(h), null)
 })
@@ -370,12 +370,12 @@ test('内核一直不就绪：不会硬等，上界到点带淡出让开', () =>
   video.dispatchEvent({ type: 'ended' })
   h.clock.advance(64)
   assert.equal(overlay(h).getAttribute('data-state'), 'idle', '界面没就绪就不能交接')
-  assert.match(overlay(h).querySelector('.dsvs-boot-hint').textContent, /就绪/u)
+  assert.match(overlay(h).querySelector('.dsad-boot-hint').textContent, /就绪/u)
 
   h.clock.advance(5000)
   const el = overlay(h)
   assert.equal(el.getAttribute('data-state'), 'leaving', '上界到了必须让开')
-  assert.match(el.querySelector('.dsvs-boot-hint').textContent, /启动较慢/u)
+  assert.match(el.querySelector('.dsad-boot-hint').textContent, /启动较慢/u)
 })
 
 test('片子开始播但一帧都出不来：有上界，且到点照样交接', () => {
@@ -416,7 +416,7 @@ test('素材报错：先重试一次；两次都失败才让开（吃掉启动�
   assert.equal(overlay(h).getAttribute('data-state'), 'idle', '第一次报错要重试，不能当场退场')
   assert.equal(video.src, firstSrc, '重试就是重新挂同一个 src')
   assert.ok(
-    h.window.__DSH_VIDEO_SKIN__.state.failures.includes('video-error-retry'),
+    h.window.__DSH_ARROW_DIAGONAL__.state.failures.includes('video-error-retry'),
     '诊断里要留下重试痕迹',
   )
 
@@ -446,7 +446,7 @@ test('内核超时不截断动画：片子还在放就让它放完，宽限用�
   // 到 holdMs 时片子还剩 16 秒 —— 不能当场切掉。
   h.clock.advance(5100)
   assert.equal(overlay(h).getAttribute('data-state'), 'idle', '超时不该把动画截在中间')
-  assert.match(overlay(h).querySelector('.dsvs-boot-hint').textContent, /启动较慢/u)
+  assert.match(overlay(h).querySelector('.dsad-boot-hint').textContent, /启动较慢/u)
 
   // 宽限期内片子放完 → 走正常交接。
   video.currentTime = 20
@@ -477,12 +477,12 @@ test('内核启动失败：提示转琥珀色，并自动让开让用户看到�
   h.clock.advance(500)
   const el = overlay(h)
   assert.equal(el.getAttribute('data-attention'), '1')
-  assert.match(el.querySelector('.dsvs-boot-hint').textContent, /启动失败/u)
+  assert.match(el.querySelector('.dsad-boot-hint').textContent, /启动失败/u)
   h.clock.advance(2700)
   assert.equal(el.getAttribute('data-state'), 'leaving')
 })
 
-test('背景层：挂在 body 最前面、data-dsvs 打开半透明表面、素材延后加载', async () => {
+test('背景层：挂在 body 最前面、data-dsad 打开半透明表面、素材延后加载', async () => {
   const h = createHarness()
   h.run(RUNTIME, config())
   overlay(h).dispatchEvent({ type: 'pointerdown' })
@@ -492,13 +492,13 @@ test('背景层：挂在 body 最前面、data-dsvs 打开半透明表面、素�
   const layer = backdrop(h)
   assert.ok(layer)
   assert.equal(h.body.firstChild, layer, '背景层要是 body 的第一个孩子，落在所有内容之下')
-  assert.equal(h.documentElement.getAttribute('data-dsvs'), 'on')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0.2')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-veil'), '0.14')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-sidebar'), '0.26')
+  assert.equal(h.documentElement.getAttribute('data-dsad'), 'on')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0.2')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-veil'), '0.14')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-sidebar'), '0.26')
   // **弹层/对话框/卡片那几层（layer1/2/3）故意不派生**：它们必须保持内核原生不透明色，
   // 否则背后的正文会透进对话框里（用户报的"设置页看不清"就是这个）。
-  for (const key of ['--dsvs-layer1', '--dsvs-layer2', '--dsvs-layer3', '--dsvs-l-layer1', '--dsvs-l-layer2', '--dsvs-l-layer3']) {
+  for (const key of ['--dsad-layer1', '--dsad-layer2', '--dsad-layer3', '--dsad-l-layer1', '--dsad-l-layer2', '--dsad-l-layer3']) {
     assert.equal(h.documentElement.style.getPropertyValue(key), '', `${key} 不该由插件派生`)
   }
 
@@ -507,20 +507,20 @@ test('背景层：挂在 body 最前面、data-dsvs 打开半透明表面、素�
   assert.equal(video.muted, true, '背景无声')
   assert.equal(video.playCalls, 0, '界面就绪后先不抢带宽')
   h.clock.advance(1200)
-  assert.equal(video.src, '/dsh-video-skin/background.mp4')
+  assert.equal(video.src, '/dsh-arrow-diagonal/background.mp4')
   assert.equal(video.playCalls, 1)
 })
 
 test('背景层用运行期配置路由里的值建起来（改 JSON 刷新即生效，不必重启）', async () => {
   const h = createHarness()
-  // 模拟 /dsh-video-skin/config.json 回了一份覆盖：surface 0.05 / veil 0
+  // 模拟 /dsh-arrow-diagonal/config.json 回了一份覆盖：surface 0.05 / veil 0
   h.window.fetch = () =>
     Promise.resolve({
       ok: true,
       status: 200,
       json: () =>
         Promise.resolve({
-          background: { surface: 0.05, veil: 0, src: '/dsh-video-skin/background.mp4', enabled: true, delayMs: 0 },
+          background: { surface: 0.05, veil: 0, src: '/dsh-arrow-diagonal/background.mp4', enabled: true, delayMs: 0 },
         }),
     })
   h.run(RUNTIME, config())
@@ -528,8 +528,8 @@ test('背景层用运行期配置路由里的值建起来（改 JSON 刷新即�
   h.clock.advance(600)
   await flush()
 
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0.05')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-veil'), '0')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0.05')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-veil'), '0')
 })
 
 test('背景素材报错：撤掉半透明表面，界面回到原生外观', async () => {
@@ -540,7 +540,7 @@ test('背景素材报错：撤掉半透明表面，界面回到原生外观', as
   await flush()
   backdropVideo(h).dispatchEvent({ type: 'error' })
   assert.equal(backdrop(h), null)
-  assert.equal(h.documentElement.hasAttribute('data-dsvs'), false)
+  assert.equal(h.documentElement.hasAttribute('data-dsad'), false)
 })
 
 test('窗口不可见时暂停背景播放，回来时续播', async () => {
@@ -572,7 +572,7 @@ test('两个都关掉：什么也不注入', async () => {
   assert.equal(overlay(h), null)
   await flush()
   assert.equal(backdrop(h), null)
-  assert.equal(h.documentElement.hasAttribute('data-dsvs'), false)
+  assert.equal(h.documentElement.hasAttribute('data-dsad'), false)
 })
 
 test('系统要求减少动态效果：不播常驻循环的背景视频', async () => {
@@ -588,7 +588,7 @@ test('重复注入（重复的注入行）只生效一次', () => {
   const h = createHarness()
   h.run(RUNTIME, config())
   h.run(RUNTIME, config())
-  assert.equal(h.body.querySelectorAll('.dsvs-boot').length, 1)
+  assert.equal(h.body.querySelectorAll('.dsad-boot').length, 1)
 })
 
 test('<body> 还不存在时不抛，等到 DOMContentLoaded 再挂', () => {
@@ -601,7 +601,7 @@ test('<body> 还不存在时不抛，等到 DOMContentLoaded 再挂', () => {
 })
 
 test('没有 document / 没有配置时静默返回，绝不抛异常', () => {
-  const noDoc = { __DSH_VIDEO_SKIN__: config() }
+  const noDoc = { __DSH_ARROW_DIAGONAL__: config() }
   assert.doesNotThrow(() => {
     new Function('globalThis', 'window', 'self', RUNTIME)(noDoc, noDoc, noDoc)
   })
@@ -609,7 +609,7 @@ test('没有 document / 没有配置时静默返回，绝不抛异常', () => {
   assert.doesNotThrow(() => {
     new Function('globalThis', 'window', 'self', RUNTIME)(noConfig.window, noConfig.window, noConfig.window)
   })
-  assert.equal(noConfig.body.querySelector('.dsvs-boot'), null)
+  assert.equal(noConfig.body.querySelector('.dsad-boot'), null)
 })
 
 test('非法配置被夹取：fadeMs 不能是 0，surface 不能超出 0..1', async () => {
@@ -618,23 +618,23 @@ test('非法配置被夹取：fadeMs 不能是 0，surface 不能超出 0..1', a
   const el = overlay(h)
   el.dispatchEvent({ type: 'pointerdown' })
   // fadeMs=0 → 夹到 200；skipFadeMs=-5 → 夹到 80。
-  assert.equal(el.style.getPropertyValue('--dsvs-boot-fade'), '80ms')
+  assert.equal(el.style.getPropertyValue('--dsad-boot-fade'), '80ms')
   h.clock.advance(400)
   await flush()
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '1')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-veil'), '0.92')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '1')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-veil'), '0.92')
 })
 
 // ────────────────────── 透明度调节控件（界面滑块） ──────────────────────
 
-const pill = (h) => h.body.querySelector('#dsvs-knobs-pill')
-const panel = (h) => h.body.querySelector('#dsvs-knobs')
-const ranges = (h) => panel(h).querySelectorAll('.dsvs-knobs-range')
+const pill = (h) => h.body.querySelector('#dsad-knobs-pill')
+const panel = (h) => h.body.querySelector('#dsad-knobs')
+const ranges = (h) => panel(h).querySelectorAll('.dsad-knobs-range')
 
 /** 起一份配置：带 override 路由地址，读回可用。 */
 function knobConfig(patch = {}) {
   const base = config(patch)
-  return { ...base, override: '/dsh-video-skin/override' }
+  return { ...base, override: '/dsh-arrow-diagonal/override' }
 }
 
 /** 把覆盖层跳掉、等背景层（控件是在那一步建的）。 */
@@ -656,7 +656,7 @@ function spyFetch(h, result = { ok: true, persisted: true }) {
       status: 200,
       json: () =>
         Promise.resolve(
-          url === '/dsh-video-skin/override' ? result : { background: {}, boot: {}, version: 't' },
+          url === '/dsh-arrow-diagonal/override' ? result : { background: {}, boot: {}, version: 't' },
         ),
     })
   }
@@ -664,7 +664,7 @@ function spyFetch(h, result = { ok: true, persisted: true }) {
 }
 
 /** 只留下打到写回端点的那几次调用。 */
-const writes = (calls) => calls.filter((call) => call.url === '/dsh-video-skin/override')
+const writes = (calls) => calls.filter((call) => call.url === '/dsh-arrow-diagonal/override')
 
 test('透明度控件：背景层建好后出现圆钮，面板默认收起', async () => {
   const h = createHarness()
@@ -682,7 +682,7 @@ test('透明度控件：背景层建好后出现圆钮，面板默认收起', as
   assert.equal(ranges(h)[1].value, '14')
   assert.equal(ranges(h)[2].value, '100', '面板不透明度默认 100%（原生不透明）')
   // 默认不覆盖 layer token、也不挂开关属性。
-  assert.equal(h.documentElement.hasAttribute('data-dsvs-panel'), false)
+  assert.equal(h.documentElement.hasAttribute('data-dsad-panel'), false)
 })
 
 test('background.controls:false 时完全不注入控件', async () => {
@@ -701,7 +701,7 @@ test('点圆钮展开、点关闭收起、Alt+B 也能切换', async () => {
 
   pill(h).dispatchEvent({ type: 'click' })
   assert.equal(panel(h).getAttribute('data-open'), '1')
-  panel(h).querySelector('.dsvs-knobs-close').dispatchEvent({ type: 'click' })
+  panel(h).querySelector('.dsad-knobs-close').dispatchEvent({ type: 'click' })
   assert.equal(panel(h).getAttribute('data-open'), '0')
 
   h.document.dispatchEvent({ type: 'keydown', key: 'b', altKey: true })
@@ -737,7 +737,7 @@ test('拖滑块立刻改表面不透明度，松手才写回宿主', async () =>
   const surface = ranges(h)[0]
   surface.value = '80'
   surface.dispatchEvent({ type: 'input' })
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0.8', '拖动即时生效')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0.8', '拖动即时生效')
   assert.equal(writes(calls).length, 0, '拖动过程中不该打写回请求')
 
   surface.dispatchEvent({ type: 'change' })
@@ -752,7 +752,7 @@ test('拖滑块立刻改表面不透明度，松手才写回宿主', async () =>
   })
 })
 
-test('面板不透明度：默认 100% 不覆盖内核 token，调低才挂 data-dsvs-panel', async () => {
+test('面板不透明度：默认 100% 不覆盖内核 token，调低才挂 data-dsad-panel', async () => {
   const h = createHarness()
   const calls = spyFetch(h)
   h.run(RUNTIME, knobConfig())
@@ -760,16 +760,16 @@ test('面板不透明度：默认 100% 不覆盖内核 token，调低才挂 data
 
   const root = h.documentElement
   // 默认：不挂属性、不写 layer 变量 —— 内核原生不透明色原样保留。
-  assert.equal(root.hasAttribute('data-dsvs-panel'), false)
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-2'), '')
+  assert.equal(root.hasAttribute('data-dsad-panel'), false)
+  assert.equal(root.style.getPropertyValue('--dsad-panel-2'), '')
 
   const panelInput = ranges(h)[2]
   panelInput.value = '60'
   panelInput.dispatchEvent({ type: 'input' })
-  assert.equal(root.getAttribute('data-dsvs-panel'), 'on', '调低后开关属性挂上，CSS 规则才生效')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-1'), '0.6')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-2'), '0.66', '每层留一点高差，保持层次感')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-3'), '0.7')
+  assert.equal(root.getAttribute('data-dsad-panel'), 'on', '调低后开关属性挂上，CSS 规则才生效')
+  assert.equal(root.style.getPropertyValue('--dsad-panel-1'), '0.6')
+  assert.equal(root.style.getPropertyValue('--dsad-panel-2'), '0.66', '每层留一点高差，保持层次感')
+  assert.equal(root.style.getPropertyValue('--dsad-panel-3'), '0.7')
 
   panelInput.dispatchEvent({ type: 'change' })
   await flush()
@@ -781,8 +781,8 @@ test('面板不透明度：默认 100% 不覆盖内核 token，调低才挂 data
   panelInput.value = '100'
   panelInput.dispatchEvent({ type: 'change' })
   await flush()
-  assert.equal(root.hasAttribute('data-dsvs-panel'), false, '回到 100% 就该恢复内核原生色')
-  assert.equal(root.style.getPropertyValue('--dsvs-panel-2'), '')
+  assert.equal(root.hasAttribute('data-dsad-panel'), false, '回到 100% 就该恢复内核原生色')
+  assert.equal(root.style.getPropertyValue('--dsad-panel-2'), '')
   assert.equal(JSON.parse(writes(calls)[1].body).background.panel, 1)
 })
 
@@ -792,15 +792,15 @@ test('预设按钮一键切换，并且会写回', async () => {
   h.run(RUNTIME, knobConfig())
   await reachBackdrop(h)
 
-  const presets = panel(h).querySelectorAll('.dsvs-knobs-preset')
+  const presets = panel(h).querySelectorAll('.dsad-knobs-preset')
   assert.equal(presets.length, 3)
   // 第三个是「视频最清」：surface 0 / veil 0。
   presets[2].dispatchEvent({ type: 'click' })
   await flush()
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-l-surface'), '0.4', '亮主题跟着走（0 + 0.4）')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-veil'), '0')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-l-veil'), '0')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-l-surface'), '0.4', '亮主题跟着走（0 + 0.4）')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-veil'), '0')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-l-veil'), '0')
   const sent = writes(calls)
   assert.equal(sent.length, 1)
   assert.deepEqual(JSON.parse(sent[0].body), {
@@ -816,15 +816,15 @@ test('恢复默认发 DELETE，并把滑块退回宿主给的值', async () => {
 
   ranges(h)[0].value = '5'
   ranges(h)[0].dispatchEvent({ type: 'input' })
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0.05')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0.05')
 
-  panel(h).querySelector('.dsvs-knobs-reset').dispatchEvent({ type: 'click' })
+  panel(h).querySelector('.dsad-knobs-reset').dispatchEvent({ type: 'click' })
   await flush()
   const sent = writes(calls)
   assert.equal(sent.length, 1)
   assert.equal(sent[0].method, 'DELETE')
   assert.equal(ranges(h)[0].value, '50', '滑块退回宿主给的值')
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0.5')
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0.5')
 })
 
 test('写回失败时如实说出来，不假装成功', async () => {
@@ -837,8 +837,8 @@ test('写回失败时如实说出来，不假装成功', async () => {
   ranges(h)[0].dispatchEvent({ type: 'input' })
   ranges(h)[0].dispatchEvent({ type: 'change' })
   await flush()
-  assert.match(panel(h).querySelector('.dsvs-knobs-status').textContent, /没能写进/u)
-  assert.equal(h.documentElement.style.getPropertyValue('--dsvs-surface'), '0.4', '本次会话仍然生效')
+  assert.match(panel(h).querySelector('.dsad-knobs-status').textContent, /没能写进/u)
+  assert.equal(h.documentElement.style.getPropertyValue('--dsad-surface'), '0.4', '本次会话仍然生效')
 })
 
 test('拆掉背景层时透明度控件一起消失', async () => {
@@ -847,7 +847,7 @@ test('拆掉背景层时透明度控件一起消失', async () => {
   await reachBackdrop(h)
   assert.ok(pill(h))
 
-  h.window.__DSH_VIDEO_SKIN__.teardown()
+  h.window.__DSH_ARROW_DIAGONAL__.teardown()
   assert.equal(pill(h), null, '圆钮不能留成一个点了没反应的孤儿')
   assert.equal(panel(h), null)
 })
@@ -856,7 +856,7 @@ test('面板里的读数把暗/亮两个主题都写出来（滑块只调一个�
   const h = createHarness()
   h.run(RUNTIME, knobConfig())
   await reachBackdrop(h)
-  const notes = panel(h).querySelectorAll('.dsvs-knobs-note')
+  const notes = panel(h).querySelectorAll('.dsad-knobs-note')
   // surface 0.2 → 亮色 0.6；veil 0.14 → 亮色 0.1（四舍五入到百分比）。
   assert.match(notes[0].textContent, /暗色 20% · 亮色 60%/u)
   assert.match(notes[1].textContent, /暗色 14% · 亮色 10%/u)
@@ -865,7 +865,7 @@ test('面板里的读数把暗/亮两个主题都写出来（滑块只调一个�
 test('contrastStats：合成顺序与对比度都对得上（纯函数部分）', () => {
   const api = createHarness()
   api.run(RUNTIME, knobConfig())
-  const internals = api.window.__DSH_VIDEO_SKIN__.__test
+  const internals = api.window.__DSH_ARROW_DIAGONAL__.__test
   const black = new Uint8ClampedArray([0, 0, 0, 255])
   const white = new Uint8ClampedArray([255, 255, 255, 255])
   const opaqueWhite = { r: 255, g: 255, b: 255, a: 1 }
@@ -891,7 +891,7 @@ test('contrastStats：合成顺序与对比度都对得上（纯函数部分）'
 test('parseColor 认 rgb / rgba / color(srgb)', () => {
   const h = createHarness()
   h.run(RUNTIME, knobConfig())
-  const parse = h.window.__DSH_VIDEO_SKIN__.__test.parseColor
+  const parse = h.window.__DSH_ARROW_DIAGONAL__.__test.parseColor
   assert.deepEqual(parse('rgb(233, 236, 242)'), { r: 233, g: 236, b: 242, a: 1 })
   assert.deepEqual(parse('rgba(255, 255, 255, 0.6)'), { r: 255, g: 255, b: 255, a: 0.6 })
   assert.deepEqual(parse('color(srgb 0.5 0.25 0.75 / 0.5)'), { r: 127.5, g: 63.75, b: 191.25, a: 0.5 })
@@ -905,12 +905,12 @@ test('面板里的素材区：两个槽位、开关/更换/默认都在，状态
   const h = createHarness()
   h.run(RUNTIME, {
     ...knobConfig(),
-    media: { route: '/dsh-video-skin/media', limitBytes: 96 * 1024 * 1024 },
+    media: { route: '/dsh-arrow-diagonal/media', limitBytes: 96 * 1024 * 1024 },
   })
   const calls = []
   h.window.fetch = (url, init) => {
     calls.push({ url: String(url), method: (init && init.method) || 'GET' })
-    if (String(url).startsWith('/dsh-video-skin/media')) {
+    if (String(url).startsWith('/dsh-arrow-diagonal/media')) {
       return Promise.resolve({
         ok: true,
         status: 200,
@@ -928,19 +928,19 @@ test('面板里的素材区：两个槽位、开关/更换/默认都在，状态
   await flush()
 
 
-  const rows = panel(h).querySelectorAll('.dsvs-media-row')
+  const rows = panel(h).querySelectorAll('.dsad-media-row')
   assert.equal(rows.length, 3, '开机动画 + 聊天背景 + 背景归属（和壁纸插件共存的开关）')
   assert.equal(rows[0].getAttribute('data-slot'), 'boot')
   assert.equal(rows[1].getAttribute('data-slot'), 'background')
-  assert.equal(rows[2].className.includes('dsvs-media-mode'), true, '第三行是背景归属')
-  assert.equal(rows[2].querySelectorAll('.dsvs-media-btn').length, 2, '自动让路 / 始终接管')
+  assert.equal(rows[2].className.includes('dsad-media-mode'), true, '第三行是背景归属')
+  assert.equal(rows[2].querySelectorAll('.dsad-media-btn').length, 2, '自动让路 / 始终接管')
   for (const row of rows.slice(0, 2)) {
-    assert.ok(row.querySelector('.dsvs-media-toggle') !== null, '每个素材行都有开关')
-    assert.equal(row.querySelectorAll('.dsvs-media-btn').length, 2, '更换 + 默认')
-    assert.ok(row.querySelector('.dsvs-media-input') !== null, '带一个隐藏的文件选择框')
+    assert.ok(row.querySelector('.dsad-media-toggle') !== null, '每个素材行都有开关')
+    assert.equal(row.querySelectorAll('.dsad-media-btn').length, 2, '更换 + 默认')
+    assert.ok(row.querySelector('.dsad-media-input') !== null, '带一个隐藏的文件选择框')
   }
   assert.ok(
-    calls.some((call) => call.url === '/dsh-video-skin/media' && call.method === 'GET'),
+    calls.some((call) => call.url === '/dsh-arrow-diagonal/media' && call.method === 'GET'),
     '打开面板时应该向宿主读一次真实状态',
   )
 })
@@ -949,7 +949,7 @@ test('点开关会写回宿主，并且关掉聊天背景时只摘视频层、�
   const h = createHarness()
   h.run(RUNTIME, {
     ...knobConfig(),
-    media: { route: '/dsh-video-skin/media', limitBytes: 96 * 1024 * 1024 },
+    media: { route: '/dsh-arrow-diagonal/media', limitBytes: 96 * 1024 * 1024 },
   })
   const calls = []
   let state = {
@@ -960,7 +960,7 @@ test('点开关会写回宿主，并且关掉聊天背景时只摘视频层、�
   h.window.fetch = (url, init) => {
     const method = (init && init.method) || 'GET'
     calls.push({ url: String(url), method, body: init && init.body })
-    if (String(url).startsWith('/dsh-video-skin/media')) {
+    if (String(url).startsWith('/dsh-arrow-diagonal/media')) {
       if (method === 'POST') {
         // 宿主回包：开关被翻过来了
         state = { ...state, background: { ...state.background, enabled: false } }
@@ -971,8 +971,8 @@ test('点开关会写回宿主，并且关掉聊天背景时只摘视频层、�
   }
   await reachBackdrop(h)
   await flush()
-  const bgRow = panel(h).querySelectorAll('.dsvs-media-row')[1]
-  const toggle = bgRow.querySelector('.dsvs-media-toggle')
+  const bgRow = panel(h).querySelectorAll('.dsad-media-row')[1]
+  const toggle = bgRow.querySelector('.dsad-media-toggle')
   assert.equal(toggle.getAttribute('aria-checked'), 'true')
 
   toggle.dispatchEvent({ type: 'click' })
@@ -983,17 +983,17 @@ test('点开关会写回宿主，并且关掉聊天背景时只摘视频层、�
   assert.ok(posted !== undefined, '应该 POST 到素材路由')
   assert.equal(JSON.parse(posted.body).enabled, false)
   assert.equal(toggle.getAttribute('aria-checked'), 'false', '开关要跟着宿主回报的状态走')
-  assert.equal(h.body.querySelector('#dsvs-knobs-pill') !== null, true, '面板入口必须留着')
-  assert.equal(h.body.querySelector('#dsvs-knobs') !== null, true, '面板本身必须留着，否则用户没有入口再打开')
-  assert.equal(h.body.querySelector('#dsvs-backdrop'), null, '视频层应该被摘掉')
+  assert.equal(h.body.querySelector('#dsad-knobs-pill') !== null, true, '面板入口必须留着')
+  assert.equal(h.body.querySelector('#dsad-knobs') !== null, true, '面板本身必须留着，否则用户没有入口再打开')
+  assert.equal(h.body.querySelector('#dsad-backdrop'), null, '视频层应该被摘掉')
 })
 
-test('别的壁纸在台上时自动让路：不建背景层、不挂 data-dsvs，但开机动画不受影响', async () => {
+test('别的壁纸在台上时自动让路：不建背景层、不挂 data-dsad，但开机动画不受影响', async () => {
   const h = createHarness()
   // 模拟 dsh-wallpaper-engine：有壁纸时在 body 上挂这个公开标记
   h.body.setAttribute('data-we-wallpaper', 'on')
   h.run(RUNTIME, knobConfig({
-    media: { route: '/dsh-video-skin/media', limitBytes: 96 * 1024 * 1024 },
+    media: { route: '/dsh-arrow-diagonal/media', limitBytes: 96 * 1024 * 1024 },
   }))
   h.window.fetch = () =>
     Promise.resolve({
@@ -1011,12 +1011,12 @@ test('别的壁纸在台上时自动让路：不建背景层、不挂 data-dsvs�
 
 
   assert.equal(backdrop(h), null, '让路时不建背景层')
-  assert.equal(h.documentElement.getAttribute('data-dsvs'), null, '让路时不挂 data-dsvs（否则 !important 会压掉壁纸引擎的透明化）')
-  assert.equal(h.documentElement.getAttribute('data-dsvs-background'), null, '对外标记也不该说"我在管背景"')
-  assert.equal(h.window.__DSH_VIDEO_SKIN__.state.yielded, true, '运行期状态要记下"让路"')
+  assert.equal(h.documentElement.getAttribute('data-dsad'), null, '让路时不挂 data-dsad（否则 !important 会压掉壁纸引擎的透明化）')
+  assert.equal(h.documentElement.getAttribute('data-dsad-background'), null, '对外标记也不该说"我在管背景"')
+  assert.equal(h.window.__DSH_ARROW_DIAGONAL__.state.yielded, true, '运行期状态要记下"让路"')
   // 面板必须还在：否则用户没有入口改成"始终接管"
-  assert.ok(h.body.querySelector('#dsvs-knobs-pill') !== null, '圆钮仍在')
-  assert.ok(h.body.querySelector('#dsvs-knobs') !== null, '面板仍在')
+  assert.ok(h.body.querySelector('#dsad-knobs-pill') !== null, '圆钮仍在')
+  assert.ok(h.body.querySelector('#dsad-knobs') !== null, '面板仍在')
 
 })
 
@@ -1026,7 +1026,7 @@ test('mode=own 时即使壁纸在台上也接管（用户显式选择优先级�
   h.run(RUNTIME, knobConfig({
     background: {
       enabled: true,
-      src: '/dsh-video-skin/background.mp4',
+      src: '/dsh-arrow-diagonal/background.mp4',
       veil: 0.14,
       surface: 0.2,
       surfaceLight: 0.6,
@@ -1037,13 +1037,13 @@ test('mode=own 时即使壁纸在台上也接管（用户显式选择优先级�
       playbackRate: 1,
       mode: 'own',
     },
-    media: { route: '/dsh-video-skin/media', limitBytes: 96 * 1024 * 1024 },
+    media: { route: '/dsh-arrow-diagonal/media', limitBytes: 96 * 1024 * 1024 },
   }))
   await reachBackdrop(h)
   await flush()
 
   assert.ok(backdrop(h) !== null, 'own 模式要接管')
-  assert.equal(h.documentElement.getAttribute('data-dsvs'), 'on')
-  assert.equal(h.documentElement.getAttribute('data-dsvs-background'), 'on', '对外标记也要说"我在管背景"')
-  assert.equal(h.window.__DSH_VIDEO_SKIN__.state.yielded, false)
+  assert.equal(h.documentElement.getAttribute('data-dsad'), 'on')
+  assert.equal(h.documentElement.getAttribute('data-dsad-background'), 'on', '对外标记也要说"我在管背景"')
+  assert.equal(h.window.__DSH_ARROW_DIAGONAL__.state.yielded, false)
 })

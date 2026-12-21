@@ -520,7 +520,7 @@ export function createHarness(options = {}) {
    * @returns {object} 桩环境里的 globalThis。
    */
   const run = (text, config) => {
-    window.__DSH_VIDEO_SKIN__ = config
+    window.__DSH_ARROW_DIAGONAL__ = config
     // 形参名 globalThis 会遮蔽真正的全局对象，脚本里的 `globalThis` 因此指向桩环境。
     const factory = new Function('globalThis', 'window', 'self', text)
     factory(window, window, window)

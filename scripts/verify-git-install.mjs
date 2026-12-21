@@ -13,7 +13,8 @@
  * 把 `github:` 换成 `git+file://<本地裸仓库>#main`，pnpm 走的是同一段代码。
  *
  * 用法：
- *   node scripts/verify-git-install.mjs [--dsh <dsh.cmd 路径>] [--keep]
+ *   node scripts/verify-git-install.mjs [--dsh-root <DSH install directory>] [--keep]
+ *   也可以用环境变量 DSH_INSTALL 指定安装目录（包含 resources/app.asar）。
  *
  * 退出码：0 = 一行安装成立；1 = 不成立（并把失败原因打出来）。
  */
@@ -27,10 +28,14 @@ import { fileURLToPath } from 'node:url'
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'))
 
-const args = { dshRoot: process.env.DSH_INSTALL ?? 'D:/AI/Agent/DSH官方', keep: false }
+const args = { dshRoot: process.env.DSH_INSTALL ?? '', keep: false }
 for (let index = 2; index < process.argv.length; index += 1) {
   if (process.argv[index] === '--dsh-root') args.dshRoot = process.argv[(index += 1)]
   else if (process.argv[index] === '--keep') args.keep = true
+}
+if (!args.dshRoot) {
+  console.error('请通过 --dsh-root 或 DSH_INSTALL 指定 DSH 安装目录（包含 resources/app.asar）。')
+  process.exit(1)
 }
 
 /**
@@ -65,7 +70,7 @@ function run(command, commandArgs, options = {}) {
   return spawnSync(command, commandArgs, { encoding: 'utf8', ...options })
 }
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-git-'))
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-git-'))
 const remote = path.join(root, 'remote.git')
 const home = path.join(root, 'home')
 const profileDir = path.join(home, 'profiles', 'verify')
@@ -148,7 +153,7 @@ try {
       'runtime/skin.css',
       'assets/boot.mp4',
       'assets/background.mp4',
-      'video-skin.config.example.json',
+      'arrow-diagonal.config.example.json',
       'README.md',
       'README.zh.md',
       'LICENSE',

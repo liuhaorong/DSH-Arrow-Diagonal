@@ -100,7 +100,7 @@ function serve(routes) {
 
 /** 在隔离的 DSH_HOME 下跑一次 apply，返回上下文与两个注入行。 */
 function boot(options = {}) {
-  const home = options.home ?? fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-home-'))
+  const home = options.home ?? fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-home-'))
   const previous = process.env.DSH_HOME
   process.env.DSH_HOME = home
   try {
@@ -144,7 +144,7 @@ test('注入行：两行、style 在前 script 在后、script 里没有 </scrip
   assert.equal(table[1].placement, 'body')
   assert.equal(table[0].text.includes('</style'), false)
   assert.equal(table[1].text.includes('</script'), false)
-  assert.ok(table[1].text.includes('dsvs-boot'), '运行时脚本必须真的在行里')
+  assert.ok(table[1].text.includes('dsad-boot'), '运行时脚本必须真的在行里')
   assert.ok(table[1].text.includes(BOOT_ROUTE))
   assert.ok(table[1].text.includes(BACKGROUND_ROUTE))
 })
@@ -248,7 +248,12 @@ test('配置路由：no-store，且带素材地址与版本号', async () => {
     assert.equal(payload.boot.volume, 1)
     assert.equal(typeof payload.boot.skipLabel, 'string')
     assert.equal(typeof payload.background.surface, 'number')
-    assert.ok(payload.background.surface <= 0.35, `表面过实会看不清画面（${payload.background.surface}）`)
+    assert.equal(payload.background.surface, 0.65, '新随包背景下的暗色默认值')
+    assert.equal(payload.background.surfaceLight, 0.6, '亮色默认不被暗色派生规则覆盖')
+    assert.ok(
+      (1 - payload.background.surface) * (1 - payload.background.veil) >= 0.25,
+      `表面过实会看不清画面（${payload.background.surface}）`,
+    )
     assert.ok(payload.background.veil <= 0.3, `蒙版过重会看不清画面（${payload.background.veil}）`)
     // 绝对文件路径不该出现在给浏览器的载荷里。
     assert.equal(JSON.stringify(payload).includes(packageRoot.replace(/\\/gu, '\\\\')), false)
@@ -258,9 +263,9 @@ test('配置路由：no-store，且带素材地址与版本号', async () => {
 })
 
 test('用户级配置真的会改变注入行与配置载荷（改 JSON 即生效，无需重启）', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-home-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-home-'))
   fs.writeFileSync(
-    path.join(home, 'dsh-video-skin.json'),
+    path.join(home, 'dsh-arrow-diagonal.json'),
     JSON.stringify({ boot: { fadeMs: 900, hint: '快点我' }, background: { surface: 0.25, veil: 0.1 } }),
   )
   const { ctx, table } = boot({ home })
@@ -280,8 +285,8 @@ test('用户级配置真的会改变注入行与配置载荷（改 JSON 即生�
 
 test('素材文件被删掉：路由回 404，而不是抛异常', async () => {
   // DSH_HOME 是在 apply() 时解析一次的，所以配置文件必须在 apply 之前就位。
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-home-'))
-  fs.writeFileSync(path.join(home, 'dsh-video-skin.json'), JSON.stringify({ boot: { file: 'assets/gone.mp4' } }))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-home-'))
+  fs.writeFileSync(path.join(home, 'dsh-arrow-diagonal.json'), JSON.stringify({ boot: { file: 'assets/gone.mp4' } }))
   const { ctx } = boot({ home })
   const { server, base } = await serve(ctx.routes)
   try {
@@ -304,17 +309,17 @@ test('卸载时路由被注销', () => {
 // ────────────────────── 界面滑块的写回端点 ──────────────────────
 
 test('滑块写回：POST 落到 $DSH_HOME 的用户配置，并立刻被 config.json 反映', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-home-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-home-'))
   // 用户文件里预先有一条无关设置：写回必须**保留**它，不能整份覆盖。
   fs.writeFileSync(
-    path.join(home, 'dsh-video-skin.json'),
+    path.join(home, 'dsh-arrow-diagonal.json'),
     JSON.stringify({ boot: { hint: '别动我' }, background: { delayMs: 300 } }),
   )
   const { ctx } = boot({ home })
   const { server, base } = await serve(ctx.routes)
   try {
     const before = await (await fetch(`${base}${CONFIG_ROUTE}`)).json()
-    assert.equal(before.background.surface, 0.2, '起点是默认值')
+    assert.equal(before.background.surface, 0.65, '起点是默认值')
 
     const posted = await fetch(`${base}${OVERRIDE_ROUTE}`, {
       method: 'POST',
@@ -325,10 +330,10 @@ test('滑块写回：POST 落到 $DSH_HOME 的用户配置，并立刻被 config
     const result = await posted.json()
     assert.equal(result.ok, true)
     assert.equal(result.persisted, true)
-    assert.match(result.file, /dsh-video-skin\.json$/u)
+    assert.match(result.file, /dsh-arrow-diagonal\.json$/u)
     assert.equal(result.config.background.surface, 0.05, '响应里就带回新配置')
 
-    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
     assert.equal(onDisk.background.surface, 0.05)
     assert.equal(onDisk.background.veil, 0)
     assert.equal(onDisk.background.delayMs, 300, '无关的键必须原样保留')
@@ -344,9 +349,9 @@ test('滑块写回：POST 落到 $DSH_HOME 的用户配置，并立刻被 config
 })
 
 test('滑块恢复默认：DELETE 只摘掉那几项，其他内容不动', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-home-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-home-'))
   fs.writeFileSync(
-    path.join(home, 'dsh-video-skin.json'),
+    path.join(home, 'dsh-arrow-diagonal.json'),
     JSON.stringify({ background: { surface: 0.9, veil: 0.8, surfaceLight: 0.95, delayMs: 500 }, boot: { volume: 0.5 } }),
   )
   const { ctx } = boot({ home })
@@ -358,12 +363,12 @@ test('滑块恢复默认：DELETE 只摘掉那几项，其他内容不动', asyn
     assert.equal(response.status, 200)
     assert.equal((await response.json()).ok, true)
 
-    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
     assert.deepEqual(onDisk.background, { delayMs: 500 }, '只摘掉四个旋钮，其余保留')
     assert.deepEqual(onDisk.boot, { volume: 0.5 })
 
     const after = await (await fetch(`${base}${CONFIG_ROUTE}`)).json()
-    assert.equal(after.background.surface, 0.2, '回到默认值')
+    assert.equal(after.background.surface, 0.65, '回到默认值')
     assert.equal(after.background.veil, 0.14)
   } finally {
     server.close()
@@ -371,8 +376,8 @@ test('滑块恢复默认：DELETE 只摘掉那几项，其他内容不动', asyn
 })
 
 test('滑块写回：越界值被夹取，非法输入被拒，超大 body 回 413', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-home-'))
-  const configFile = path.join(home, 'dsh-video-skin.json')
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-home-'))
+  const configFile = path.join(home, 'dsh-arrow-diagonal.json')
   const { ctx } = boot({ home })
   const { server, base } = await serve(ctx.routes)
   try {
@@ -423,10 +428,10 @@ test('滑块写回：越界值被夹取，非法输入被拒，超大 body 回 4
 })
 
 test('素材路由：GET 状态 / 开关 / 上传 / 415 / 恢复默认（用户要的"自己换素材"）', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-media-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-media-'))
   // 用户配置里预先放一条无关设置：素材写回必须保留它。
   fs.writeFileSync(
-    path.join(home, 'dsh-video-skin.json'),
+    path.join(home, 'dsh-arrow-diagonal.json'),
     JSON.stringify({ background: { veil: 0.3 }, theme: { mode: 'ask' } }),
   )
   const { ctx } = boot({ home })
@@ -450,7 +455,7 @@ test('素材路由：GET 状态 / 开关 / 上传 / 415 / 恢复默认（用户�
     body = await response.json()
     assert.equal(body.ok, true, JSON.stringify(body))
     assert.equal(body.boot.enabled, false)
-    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
     assert.equal(onDisk.boot.enabled, false)
     assert.equal(onDisk.background.veil, 0.3, '无关设置必须原样保留')
 
@@ -465,7 +470,7 @@ test('素材路由：GET 状态 / 开关 / 上传 / 415 / 恢复默认（用户�
     assert.equal(body.ok, true, JSON.stringify(body))
     assert.equal(body.background.custom, true)
     assert.match(body.background.name, /^background-[0-9a-f]{12}\.mp4$/u)
-    const saved = path.join(home, 'dsh-video-skin-media', body.background.name)
+    const saved = path.join(home, 'dsh-arrow-diagonal-media', body.background.name)
     assert.deepEqual(fs.readFileSync(saved), bytes, '落盘内容必须和上传的一模一样')
     // 素材路由立刻改吐这个文件
     const served = await fetch(`${base}${BACKGROUND_ROUTE}`)
@@ -474,14 +479,14 @@ test('素材路由：GET 状态 / 开关 / 上传 / 415 / 恢复默认（用户�
     assert.deepEqual(Buffer.from(await served.arrayBuffer()), bytes)
 
     // ④ 不支持的类型 → 415，且不该往素材目录里写东西
-    const before = fs.readdirSync(path.join(home, 'dsh-video-skin-media')).length
+    const before = fs.readdirSync(path.join(home, 'dsh-arrow-diagonal-media')).length
     response = await fetch(`${base}${MEDIA_ROUTE}?slot=background`, {
       method: 'POST',
       headers: { 'Content-Type': 'video/x-matroska', 'X-Dsh-Filename': 'a.mkv' },
       body: Buffer.from('whatever'),
     })
     assert.equal(response.status, 415)
-    assert.equal(fs.readdirSync(path.join(home, 'dsh-video-skin-media')).length, before, '被拒的上传不能留垃圾')
+    assert.equal(fs.readdirSync(path.join(home, 'dsh-arrow-diagonal-media')).length, before, '被拒的上传不能留垃圾')
 
     // ⑤ 空文件 → 400
     response = await fetch(`${base}${MEDIA_ROUTE}?slot=boot`, {
@@ -506,7 +511,7 @@ test('素材路由：GET 状态 / 开关 / 上传 / 415 / 恢复默认（用户�
 })
 
 test('素材路由也管"背景归属"：状态里带 mode，POST {mode} 能落盘（issue #4）', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-mode-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-mode-'))
   const { ctx } = boot({ home })
   const { server, base } = await serve(ctx.routes)
   try {
@@ -524,7 +529,7 @@ test('素材路由也管"背景归属"：状态里带 mode，POST {mode} 能落�
     state = await posted.json()
     assert.equal(state.ok, true)
     assert.equal(state.background.mode, 'own')
-    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-video-skin.json'), 'utf8'))
+    const onDisk = JSON.parse(fs.readFileSync(path.join(home, 'dsh-arrow-diagonal.json'), 'utf8'))
     assert.equal(onDisk.background.mode, 'own')
 
     // 切回自动让路

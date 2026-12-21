@@ -87,7 +87,7 @@ function writeProfileManifest(file, json) {
  */
 function backup(profileDir) {
   const stamp = new Date().toISOString().replace(/[:.]/gu, '-')
-  const target = path.join(profileDir, `.dsh-video-skin-backup-${stamp}`)
+  const target = path.join(profileDir, `.dsh-arrow-diagonal-backup-${stamp}`)
   fs.mkdirSync(target, { recursive: true })
   for (const name of ['package.json', 'pnpm-lock.yaml', 'cordis.patch.yml']) {
     const source = path.join(profileDir, name)
@@ -113,7 +113,7 @@ function linkState(linkPath) {
 
 /** @param {string} message 提示文本。 */
 function note(message) {
-  console.log(`[dsh-video-skin] ${message}`)
+  console.log(`[dsh-arrow-diagonal] ${message}`)
 }
 
 const args = parseArgs(process.argv.slice(2))

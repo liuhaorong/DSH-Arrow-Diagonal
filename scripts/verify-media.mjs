@@ -43,7 +43,7 @@ if (browser === undefined) {
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const base = args.url.split('/?')[0]
-const mediaUrl = `${base}/dsh-video-skin/media`
+const mediaUrl = `${base}/dsh-arrow-diagonal/media`
 
 class Cdp {
   constructor(url) {
@@ -117,7 +117,7 @@ async function until(cdp, expression, timeoutMs = 8000) {
   return last
 }
 
-const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-media-chrome-'))
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-media-chrome-'))
 const child = spawn(
   browser,
   [
@@ -164,25 +164,25 @@ try {
   // 跳过开机动画
   await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 800, y: 450, button: 'left', clickCount: 1 })
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 800, y: 450, button: 'left', clickCount: 1 })
-  await until(cdp, `document.querySelector('#dsvs-knobs-pill') !== null`, 12000)
+  await until(cdp, `document.querySelector('#dsad-knobs-pill') !== null`, 12000)
 
   // 打开面板
-  await cdp.evaluate(`(() => { const pill = document.querySelector('#dsvs-knobs-pill'); if (pill) pill.click(); return true })()`)
+  await cdp.evaluate(`(() => { const pill = document.querySelector('#dsad-knobs-pill'); if (pill) pill.click(); return true })()`)
   await sleep(400)
 
   const ui = await cdp.evaluate(`(() => {
-    const rows = Array.from(document.querySelectorAll('.dsvs-media-row'))
+    const rows = Array.from(document.querySelectorAll('.dsad-media-row'))
     const assetRows = rows.filter((row) => row.hasAttribute('data-slot'))
     return {
       count: rows.length,
       slots: assetRows.map((row) => row.getAttribute('data-slot')),
       each: assetRows.map((row) => ({
-        toggle: row.querySelector('.dsvs-media-toggle') !== null,
-        buttons: row.querySelectorAll('.dsvs-media-btn').length,
-        input: row.querySelector('.dsvs-media-input') !== null,
+        toggle: row.querySelector('.dsad-media-toggle') !== null,
+        buttons: row.querySelectorAll('.dsad-media-btn').length,
+        input: row.querySelector('.dsad-media-input') !== null,
       })),
-      hasMode: rows.some((row) => row.classList.contains('dsvs-media-mode')),
-      labels: Array.from(document.querySelectorAll('.dsvs-media-name')).map((n) => n.textContent),
+      hasMode: rows.some((row) => row.classList.contains('dsad-media-mode')),
+      labels: Array.from(document.querySelectorAll('.dsad-media-name')).map((n) => n.textContent),
     }
   })()`)
   check(ui.count === 3, '面板里有素材区：两个槽位 + 一行背景归属', ui)
@@ -206,13 +206,13 @@ try {
 
   // ① 关掉聊天背景：视频层消失，但面板必须还在
   await cdp.evaluate(`(() => {
-    const row = document.querySelector('.dsvs-media-row[data-slot="background"]')
-    row.querySelector('.dsvs-media-toggle').click()
+    const row = document.querySelector('.dsad-media-row[data-slot="background"]')
+    row.querySelector('.dsad-media-toggle').click()
     return true
   })()`)
   const offOk = await until(
     cdp,
-    `document.querySelector('#dsvs-backdrop') === null && document.querySelector('#dsvs-knobs') !== null`,
+    `document.querySelector('#dsad-backdrop') === null && document.querySelector('#dsad-knobs') !== null`,
     10000,
   )
   check(offOk === true, '关掉聊天背景：视频层消失、面板留着（还能再打开）', { offOk })
@@ -221,14 +221,14 @@ try {
 
   // ② 再打开：视频层回来并且能播
   await cdp.evaluate(`(() => {
-    const row = document.querySelector('.dsvs-media-row[data-slot="background"]')
-    row.querySelector('.dsvs-media-toggle').click()
+    const row = document.querySelector('.dsad-media-row[data-slot="background"]')
+    row.querySelector('.dsad-media-toggle').click()
     return true
   })()`)
   const onOk = await until(
     cdp,
     `(() => {
-      const video = document.querySelector('#dsvs-backdrop-video')
+      const video = document.querySelector('#dsad-backdrop-video')
       return video !== null && video.readyState >= 2
     })()`,
     15000,
@@ -239,8 +239,8 @@ try {
 
   // ③ 上传：把页面里现成的背景素材回传一份（真 mp4，能播）
   const upload = await cdp.evaluate(`(async () => {
-    const blob = await (await fetch('/dsh-video-skin/background.mp4')).blob()
-    const response = await fetch('/dsh-video-skin/media?slot=background', {
+    const blob = await (await fetch('/dsh-arrow-diagonal/background.mp4')).blob()
+    const response = await fetch('/dsh-arrow-diagonal/media?slot=background', {
       method: 'POST',
       headers: { 'Content-Type': 'video/mp4', 'X-Dsh-Filename': encodeURIComponent('my-background.mp4') },
       body: blob,
@@ -255,13 +255,13 @@ try {
     '回包里带着"自定义素材"和内容哈希文件名',
     upload,
   )
-  const savedFile = path.join(args.dshHome, 'dsh-video-skin-media', upload?.name ?? 'missing')
-  check(fs.existsSync(savedFile), '文件真的落到 $DSH_HOME/dsh-video-skin-media/ 了', { savedFile })
+  const savedFile = path.join(args.dshHome, 'dsh-arrow-diagonal-media', upload?.name ?? 'missing')
+  check(fs.existsSync(savedFile), '文件真的落到 $DSH_HOME/dsh-arrow-diagonal-media/ 了', { savedFile })
   const savedSize = fs.existsSync(savedFile) ? fs.statSync(savedFile).size : 0
   check(savedSize === upload?.size, '落盘大小和上传的一致', { savedSize, uploaded: upload?.size })
   const stillPlaying = await until(
     cdp,
-    `(() => { const v = document.querySelector('#dsvs-backdrop-video'); return v !== null && v.readyState >= 2 })()`,
+    `(() => { const v = document.querySelector('#dsad-backdrop-video'); return v !== null && v.readyState >= 2 })()`,
     15000,
   )
   check(stillPlaying === true, '换完素材后背景仍能正常播放', { stillPlaying })
@@ -272,7 +272,7 @@ try {
 
   // ④b) 与 dsh-wallpaper-engine 共存（issue #4）：
   //     模拟它在 body 上挂 data-we-wallpaper="on" + 一层 z-index:-2 的壁纸，
-  //     我们应当自动让路：撤掉背景层、不挂 data-dsvs，面板留着。
+  //     我们应当自动让路：撤掉背景层、不挂 data-dsad，面板留着。
   const yielded = await cdp.evaluate(`(async () => {
     const wall = document.createElement('div')
     wall.id = 'we-layer-fake'
@@ -281,16 +281,16 @@ try {
     document.body.setAttribute('data-we-wallpaper', 'on')
     await new Promise((resolve) => setTimeout(resolve, 600))
     return {
-      backdropGone: document.querySelector('#dsvs-backdrop') === null,
-      noDsvs: !document.documentElement.hasAttribute('data-dsvs'),
-      noMarker: !document.documentElement.hasAttribute('data-dsvs-background'),
-      panelAlive: document.querySelector('#dsvs-knobs') !== null,
+      backdropGone: document.querySelector('#dsad-backdrop') === null,
+  noDsad: !document.documentElement.hasAttribute('data-dsad'),
+      noMarker: !document.documentElement.hasAttribute('data-dsad-background'),
+      panelAlive: document.querySelector('#dsad-knobs') !== null,
       wallpaperVisible: getComputedStyle(wall).zIndex === '-2',
-      status: (document.querySelector('.dsvs-media-mode .dsvs-media-note') || {}).textContent || '',
+      status: (document.querySelector('.dsad-media-mode .dsad-media-note') || {}).textContent || '',
     }
   })()`)
   check(yielded.backdropGone === true, '检测到壁纸插件：背景层自动撤掉（让路）', yielded)
-  check(yielded.noDsvs === true, '让路时不挂 data-dsvs（壁纸引擎的透明化规则才生效）', yielded)
+  check(yielded.noDsad === true, '让路时不挂 data-dsad（壁纸引擎的透明化规则才生效）', yielded)
   check(yielded.noMarker === true, '让路时对外标记也不谎称"我在管背景"', yielded)
   check(yielded.panelAlive === true, '面板仍然在（用户能改成"始终接管"）', yielded)
   check(/让路|壁纸/.test(yielded.status), '面板里说明了当前是"已让路"', yielded)
@@ -308,25 +308,25 @@ try {
     if (wall) wall.remove()
     await new Promise((resolve) => setTimeout(resolve, 900))
     return {
-      backdrop: document.querySelector('#dsvs-backdrop') !== null,
-      dsvs: document.documentElement.getAttribute('data-dsvs'),
-      marker: document.documentElement.getAttribute('data-dsvs-background'),
+      backdrop: document.querySelector('#dsad-backdrop') !== null,
+      dsad: document.documentElement.getAttribute('data-dsad'),
+      marker: document.documentElement.getAttribute('data-dsad-background'),
     }
   })()`)
   check(restored.backdrop === true, '壁纸撤掉后背景层自动接回来', restored)
-  check(restored.dsvs === 'on' && restored.marker === 'on', '接回来之后 data-dsvs / data-dsvs-background 都恢复', restored)
+  check(restored.dsad === 'on' && restored.marker === 'on', '接回来之后 data-dsad / data-dsad-background 都恢复', restored)
 
   // 用户点「始终接管」→ 即使壁纸在台上也接管
   const own = await cdp.evaluate(`(async () => {
     document.body.setAttribute('data-we-wallpaper', 'on')
     await new Promise((resolve) => setTimeout(resolve, 400))
-    const buttons = Array.from(document.querySelectorAll('.dsvs-media-mode .dsvs-media-btn'))
+    const buttons = Array.from(document.querySelectorAll('.dsad-media-mode .dsad-media-btn'))
     const target = buttons.find((node) => /始终接管/.test(node.textContent || ''))
     if (target) target.click()
     await new Promise((resolve) => setTimeout(resolve, 1200))
     return {
-      backdrop: document.querySelector('#dsvs-backdrop') !== null,
-      marker: document.documentElement.getAttribute('data-dsvs-background'),
+      backdrop: document.querySelector('#dsad-backdrop') !== null,
+      marker: document.documentElement.getAttribute('data-dsad-background'),
       active: buttons.map((node) => ({ label: node.textContent, active: node.getAttribute('data-active') })),
     }
   })()`)
@@ -340,16 +340,16 @@ try {
 
   // 切回自动让路：壁纸在台上就再次让路
   const backToAuto = await cdp.evaluate(`(async () => {
-    const buttons = Array.from(document.querySelectorAll('.dsvs-media-mode .dsvs-media-btn'))
+    const buttons = Array.from(document.querySelectorAll('.dsad-media-mode .dsad-media-btn'))
     const target = buttons.find((node) => /自动让路/.test(node.textContent || ''))
     if (target) target.click()
     await new Promise((resolve) => setTimeout(resolve, 1200))
     return {
-      backdropGone: document.querySelector('#dsvs-backdrop') === null,
-      noDsvs: !document.documentElement.hasAttribute('data-dsvs'),
+      backdropGone: document.querySelector('#dsad-backdrop') === null,
+  noDsad: !document.documentElement.hasAttribute('data-dsad'),
     }
   })()`)
-  check(backToAuto.backdropGone === true && backToAuto.noDsvs === true, '切回「自动让路」后再次让路', backToAuto)
+  check(backToAuto.backdropGone === true && backToAuto.noDsad === true, '切回「自动让路」后再次让路', backToAuto)
 
   // 收尾：把模拟的壁纸撤掉，别影响后面的断言
   await cdp.evaluate(`(async () => {
@@ -367,7 +367,7 @@ try {
     })
   ).json()
   check(bootOff.ok === true && bootOff.boot.enabled === false, '开机动画可以单独关掉（重启 DSH 后生效）', bootOff)
-  const userConfig = path.join(args.dshHome, 'dsh-video-skin.json')
+  const userConfig = path.join(args.dshHome, 'dsh-arrow-diagonal.json')
   const raw = fs.existsSync(userConfig) ? JSON.parse(fs.readFileSync(userConfig, 'utf8')) : null
   check(raw !== null && raw.boot?.enabled === false, '用户配置文件里记下了 boot.enabled = false', raw?.boot)
 } catch (error) {

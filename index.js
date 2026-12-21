@@ -1,5 +1,5 @@
 /**
- * dsh-video-skin —— 宿主半边。
+ * dsh-arrow-diagonal —— 宿主半边。
  *
  * 两件事，仅此而已：
  *   ① 给 `webserver/index-inject` 贡献两行结构化注入（样式 + 运行时脚本），
@@ -43,13 +43,13 @@ import {
 } from './lib/theme.js'
 
 /** Cordis 诊断用的插件名。 */
-export const name = 'video-skin'
+export const name = 'arrow-diagonal'
 
 /** 没有必需服务：`webServer` 用 `ctx.inject` 迟到接入，不阻塞 apply。 */
 export const inject = []
 
 /** 所有路由共享的前缀。 */
-export const ROUTE_PREFIX = '/dsh-video-skin'
+export const ROUTE_PREFIX = '/dsh-arrow-diagonal'
 /** 开机动画素材。 */
 export const BOOT_ROUTE = `${ROUTE_PREFIX}/boot.mp4`
 /** 聊天背景素材。 */
@@ -64,7 +64,7 @@ export const THEME_ROUTE = `${ROUTE_PREFIX}/theme`
 export const MEDIA_ROUTE = `${ROUTE_PREFIX}/media`
 
 /** 与 package.json 的 version 保持一致。 */
-export const VERSION = '0.1.7-arrow.2'
+export const VERSION = '0.1.7-arrow.3'
 
 /** 路由表：同时是配置解析的输入。 */
 const ROUTES = Object.freeze({
@@ -339,7 +339,7 @@ export function apply(ctx) {
       //
       // 为什么不放 localStorage：桌面壳的页面来自 `dsh-app://` 自定义协议，那里能不能用
       // Web Storage 取决于该 scheme 有没有被注册成 standard/privileged —— 不确定的事不押注。
-      // 写进 `$DSH_HOME/dsh-video-skin.json` 在哪个形态下都一样，而且用户能直接打开看/改。
+      // 写进 `$DSH_HOME/dsh-arrow-diagonal.json` 在哪个形态下都一样，而且用户能直接打开看/改。
       disposers.push(
         child.webServer.register({
           kind: 'exact',
@@ -651,7 +651,7 @@ export function apply(ctx) {
       //          · 其余（二进制）→ 把请求体当成视频存下来（上传上限 96 MiB）
       //   DELETE ?slot=boot|background → 恢复默认素材（删掉配置里的 file）
       //
-      // 落盘位置固定在 `$DSH_HOME/dsh-video-skin-media/`，文件名带内容哈希：换素材时 URL 必变，
+      // 落盘位置固定在 `$DSH_HOME/dsh-arrow-diagonal-media/`，文件名带内容哈希：换素材时 URL 必变，
       // 浏览器不会拿旧视频的缓存。**只接受 mp4/webm/ogv**，其它容器直接 415 —— 与其让用户
       // 面对黑屏，不如当场说清楚。
       disposers.push(

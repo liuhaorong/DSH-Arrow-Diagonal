@@ -105,7 +105,7 @@ function check(ok, title, detail) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${title}${ok || detail === undefined ? '' : `\n       ${JSON.stringify(detail)}`}`)
 }
 
-const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-video-skin-coexist-'))
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-arrow-diagonal-coexist-'))
 const child = spawn(
   browser,
   [
@@ -191,15 +191,15 @@ try {
     weLoaded: typeof window.__WE__ !== 'undefined' || document.querySelectorAll('[data-we-adapter]').length >= 0,
     weAttr: document.body.getAttribute('data-we-wallpaper'),
     weLayer: document.querySelectorAll('.we-layer, #we-layer').length,
-    backdrop: document.querySelector('#dsvs-backdrop') !== null,
-    dsvs: document.documentElement.getAttribute('data-dsvs'),
-    marker: document.documentElement.getAttribute('data-dsvs-background'),
-    panel: document.querySelector('#dsvs-knobs') !== null,
+    backdrop: document.querySelector('#dsad-backdrop') !== null,
+    dsad: document.documentElement.getAttribute('data-dsad'),
+    marker: document.documentElement.getAttribute('data-dsad-background'),
+    panel: document.querySelector('#dsad-knobs') !== null,
   }))()`)
   console.log(`\n[状态 A] 壁纸引擎在场、但没选中壁纸  ${JSON.stringify(stateA)}`)
   check(stateA.weAttr === null, '壁纸引擎没有应用壁纸时不该挂 data-we-wallpaper', stateA)
   check(stateA.backdrop === true, '没有壁纸时本插件正常接管背景（视频背景在场）', stateA)
-  check(stateA.dsvs === 'on' && stateA.marker === 'on', '接管时 data-dsvs / data-dsvs-background 都是 on', stateA)
+  check(stateA.dsad === 'on' && stateA.marker === 'on', '接管时 data-dsad / data-dsad-background 都是 on', stateA)
   check(stateA.panel === true, '面板在', stateA)
   // 诊断：如果画面被糊住，看看是谁在 blur / 谁盖在上面
   const diag = await cdp.evaluate(`(() => {
@@ -215,8 +215,8 @@ try {
       op: style(node, 'opacity'),
       area: node.getBoundingClientRect().width * node.getBoundingClientRect().height,
     }))
-    const video = document.querySelector('#dsvs-backdrop-video')
-    const layer = document.querySelector('#dsvs-backdrop')
+    const video = document.querySelector('#dsad-backdrop-video')
+    const layer = document.querySelector('#dsad-backdrop')
     return {
       bodyFilter: style(document.body, 'filter'),
       bodyBackdrop: style(document.body, 'backdropFilter'),
@@ -244,16 +244,16 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 800))
     return {
       weAttr: document.body.getAttribute('data-we-wallpaper'),
-      backdrop: document.querySelector('#dsvs-backdrop') !== null,
-      dsvs: document.documentElement.getAttribute('data-dsvs'),
-      marker: document.documentElement.getAttribute('data-dsvs-background'),
-      panel: document.querySelector('#dsvs-knobs') !== null,
-      status: (document.querySelector('.dsvs-media-mode .dsvs-media-note') || {}).textContent || '',
+      backdrop: document.querySelector('#dsad-backdrop') !== null,
+      dsad: document.documentElement.getAttribute('data-dsad'),
+      marker: document.documentElement.getAttribute('data-dsad-background'),
+      panel: document.querySelector('#dsad-knobs') !== null,
+      status: (document.querySelector('.dsad-media-mode .dsad-media-note') || {}).textContent || '',
     }
   })()`)
   console.log(`\n[状态 B] 壁纸在台上  ${JSON.stringify(stateB)}`)
   check(stateB.backdrop === false, '壁纸在台上：本插件让路，不建背景层', stateB)
-  check(stateB.dsvs === null, '让路时不挂 data-dsvs（对方的透明化规则不受影响）', stateB)
+  check(stateB.dsad === null, '让路时不挂 data-dsad（对方的透明化规则不受影响）', stateB)
   check(stateB.marker === null, '让路时对外标记不谎称"我在管背景"', stateB)
   check(stateB.panel === true, '面板仍在（有入口改回"始终接管"）', stateB)
   check(/让路/.test(stateB.status), '面板显示"已让路"', stateB)
@@ -266,17 +266,17 @@ try {
     if (layer) layer.remove()
     await new Promise((resolve) => setTimeout(resolve, 1200))
     return {
-      backdrop: document.querySelector('#dsvs-backdrop') !== null,
-      dsvs: document.documentElement.getAttribute('data-dsvs'),
-      marker: document.documentElement.getAttribute('data-dsvs-background'),
+      backdrop: document.querySelector('#dsad-backdrop') !== null,
+      dsad: document.documentElement.getAttribute('data-dsad'),
+      marker: document.documentElement.getAttribute('data-dsad-background'),
     }
   })()`)
   console.log(`\n[状态 C] 壁纸撤掉  ${JSON.stringify(stateC)}`)
   check(stateC.backdrop === true, '壁纸撤掉后本插件自动接回背景', stateC)
-  check(stateC.dsvs === 'on' && stateC.marker === 'on', '接回后标记恢复', stateC)
+  check(stateC.dsad === 'on' && stateC.marker === 'on', '接回后标记恢复', stateC)
 
   // ── 全局：页面没有未捕获异常 ──
-  const ours = exceptions.filter((text) => /video-skin|dsvs/iu.test(String(text)))
+  const ours = exceptions.filter((text) => /arrow-diagonal|dsad/iu.test(String(text)))
   const theirs = exceptions.filter((text) => /wallpaper|we-live|we-/iu.test(String(text)))
   check(ours.length === 0, '本插件的脚本没有抛未捕获异常', ours)
   check(exceptions.length === theirs.length, '页面里没有来源不明的异常', exceptions)
